@@ -121,6 +121,8 @@ function AnalyticsSidebar() {
         if (!selectedLayer) return;
 
         const layerToParam = {
+            'tcc': 'ndvi',
+            'rgb': 'ndvi',
             'ndvi': 'ndvi',
             'savi': 'savi',
             'cwsi': 'cwsi',

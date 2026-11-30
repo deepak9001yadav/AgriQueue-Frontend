@@ -156,6 +156,8 @@ function AppContent() {
   const mapCenterFunctionRef = useRef(null);
   const layerRequestRef = useRef(null);
   const abortControllerRef = useRef(null);
+  const dailyFetchInFlightRef = useRef(false);
+  const lastDailyFetchKeyRef = useRef(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const currentTileDataRef = useRef(null);
   const [currentLayerType, setCurrentLayerType] = useState(null);
@@ -462,6 +464,12 @@ function AppContent() {
 
       // Success Path
       setChartData(data);
+      lastDailyFetchKeyRef.current = JSON.stringify({
+        aoi: drawnAOI,
+        start: effectiveStart,
+        end: effectiveEnd,
+        fieldId
+      });
 
       try {
         const cropHealthData = {
@@ -565,6 +573,63 @@ function AppContent() {
     }
   }, [drawnAOI, startDate, endDate, activeField, setStartDate, setEndDate, fieldId, setLoadingState, notify, removeNotification, setChartData, setNdviStats, ensureRightPanelOpen]);
 
+  // Auto-load daily time-series & stats silently when a layer is clicked
+  const ensureDailyDataLoaded = useCallback(async (effectiveStart, effectiveEnd) => {
+    if (!drawnAOI || !effectiveStart || !effectiveEnd) return;
+
+    const fetchKey = JSON.stringify({
+      aoi: drawnAOI,
+      start: effectiveStart,
+      end: effectiveEnd,
+      fieldId
+    });
+
+    if (chartData && chartData.length > 0 && lastDailyFetchKeyRef.current === fetchKey) {
+      return;
+    }
+    if (dailyFetchInFlightRef.current) return;
+
+    const diffDays = Math.ceil((new Date(effectiveEnd) - new Date(effectiveStart)) / (1000 * 60 * 60 * 24));
+    if (diffDays > 365) return;
+
+    dailyFetchInFlightRef.current = true;
+    setLoadingState('isFetchingData', true);
+    try {
+      const result = await fetchDailyData(drawnAOI, effectiveStart, effectiveEnd, fieldId);
+      if (result.ok && Array.isArray(result.data) && result.data.length > 0) {
+        const data = result.data;
+        setChartData(data);
+        lastDailyFetchKeyRef.current = fetchKey;
+
+        const ndviValues = data.map(d => d.ndvi).filter(v => v !== null && !isNaN(v));
+        if (ndviValues.length > 0) {
+          const mean = ndviValues.reduce((a, b) => a + b, 0) / ndviValues.length;
+          const sorted = [...ndviValues].sort((a, b) => a - b);
+          const min = sorted[0];
+          const max = sorted[sorted.length - 1];
+          setNdviStats({
+            mean,
+            min,
+            max,
+            median: sorted[Math.floor(sorted.length / 2)],
+            p25: sorted[Math.floor(sorted.length * 0.25)],
+            p75: sorted[Math.floor(sorted.length * 0.75)],
+            p10: sorted[Math.floor(sorted.length * 0.1)],
+            p90: sorted[Math.floor(sorted.length * 0.9)],
+            range: max - min,
+            stdDev: Math.sqrt(ndviValues.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / ndviValues.length),
+          });
+        }
+        setDateCarouselKey(prev => (prev > 0 ? prev : 1));
+      }
+    } catch (err) {
+      console.warn('Auto-fetch daily analytics failed:', err);
+    } finally {
+      dailyFetchInFlightRef.current = false;
+      setLoadingState('isFetchingData', false);
+    }
+  }, [drawnAOI, fieldId, chartData, setChartData, setNdviStats, setLoadingState]);
+
   // Handle layer change
   const handleLayerChange = useCallback(async (layer, specificDateOverride = null) => {
     if (!drawnAOI) {
@@ -594,6 +659,8 @@ function AppContent() {
         setSelectedImageryDate(null);
         setCurrentLayerType(layer);
         ensureRightPanelOpen(); // Show analytics panel for weather too
+        setDateCarouselKey(prev => (prev > 0 ? prev : 1));
+        ensureDailyDataLoaded(startDate, endDate);
       }
 
       // Show confirmation toast
@@ -665,6 +732,8 @@ function AppContent() {
     }
     setCurrentLayerType(layer);
     ensureRightPanelOpen();
+    setDateCarouselKey(prev => (prev > 0 ? prev : 1));
+    ensureDailyDataLoaded(startDate, endDate);
 
     const currentRequestId = Symbol('layer_request');
     layerRequestRef.current = currentRequestId;
@@ -761,7 +830,7 @@ function AppContent() {
         setLoadingState('isFetchingLayer', false);
       }
     }
-  }, [drawnAOI, startDate, endDate, opacity, setLoadingState, notify, removeNotification, selectedImageryDate, vraZones]);
+  }, [drawnAOI, startDate, endDate, opacity, setLoadingState, notify, removeNotification, selectedImageryDate, vraZones, ensureDailyDataLoaded]);
 
   // Auto-refresh the map layer instantly when the user changes the number of zones
   useEffect(() => {
@@ -777,6 +846,7 @@ function AppContent() {
     setLayerStats(null);
     setShowCalendar(false);
     setDateCarouselKey(0); // Reset carousel
+    lastDailyFetchKeyRef.current = null;
     if (window.mapFunctions) {
       window.mapFunctions.clearAllLayers();
     }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RiFocusMode } from "react-icons/ri";
+import { RiFocusMode, RiEarthLine } from "react-icons/ri";
 import { getAgroClimaticZones } from '../utils/api';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -960,9 +960,9 @@ function MapComponent({ onAOICreated, onLocationSelect, fieldId }) {
                             className: 'acz-custom-popup',
                             autoPan: true
                         })
-                        .setLatLng(e.latlng)
-                        .setContent(popupContent)
-                        .openOn(map);
+                            .setLatLng(e.latlng)
+                            .setContent(popupContent)
+                            .openOn(map);
                     });
                 }
             });
