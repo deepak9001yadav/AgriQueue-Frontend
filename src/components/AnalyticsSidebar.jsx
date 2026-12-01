@@ -789,6 +789,12 @@ function AnalyticsSidebar() {
     };
 
     // MAIN RENDER LOGIC
+    // Hide the VRA / layer analytics sidebar in Forecast mode so the map has full width
+    // (SidebarForecastTab sets selectedLayer to 'vra_cwsi'/'vra_etc' solely for MapLegend).
+    if (activeMapTab === 'forecast') {
+        return null;
+    }
+
     if (selectedLayer && selectedLayer.startsWith('vra_')) {
         return (
             <aside className={asideCls} style={asideStyle}>
