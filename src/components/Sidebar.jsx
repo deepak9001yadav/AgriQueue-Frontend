@@ -168,40 +168,40 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
     const today = new Date().toISOString().split('T')[0];
 
     const allLayers = [
-        { id: 'tcc', icon: 'fa-image', label: 'TCC', color: '#8bc34a', img: img_rgb },
-        { id: 'rgb', icon: 'fa-layer-group', label: 'FCC', color: '#3f51b5', img: img_rgb },
-        { id: 'pca', icon: 'fa-wand-magic-sparkles', label: 'Crop Health', color: '#9c27b0', img: img_ndvi },
-        { id: 'ndvi', icon: 'fa-leaf', label: 'NDVI', color: '#4caf50', img: img_ndvi },
-        { id: 'cwsi', icon: 'fa-droplet', label: 'Water Stress', color: '#03a9f4', img: img_cwsi },
-        { id: 'lst', icon: 'fa-temperature-high', label: 'Land Temp', color: '#ff5722', img: img_lst },
-        { id: 'kc', icon: 'fa-chart-line', label: 'Crop Coeff.', color: '#9c27b0', img: img_kc },
-        { id: 'etc', icon: 'fa-cloud-rain', label: 'Evap (ETc)', color: '#607d8b', img: img_etc },
-        { id: 'irrigation_need', icon: 'fa-faucet-drip', label: 'Irrigation', color: '#2196f3', img: img_irrigation },
-        { id: 'soilmoisture', icon: 'fa-droplet-slash', label: 'Soil Moisture', color: '#795548', img: img_soil },
-        { id: 'weather', icon: 'fa-cloud-sun', label: 'Weather', color: '#607d8b', img: img_weather },
+        { id: 'tcc', icon: 'fa-image', label: t('lbl_tcc'), color: '#8bc34a', img: img_rgb },
+        { id: 'rgb', icon: 'fa-layer-group', label: t('lbl_fcc'), color: '#3f51b5', img: img_rgb },
+        { id: 'pca', icon: 'fa-wand-magic-sparkles', label: t('lbl_crop_health'), color: '#9c27b0', img: img_ndvi },
+        { id: 'ndvi', icon: 'fa-leaf', label: t('lbl_ndvi'), color: '#4caf50', img: img_ndvi },
+        { id: 'cwsi', icon: 'fa-droplet', label: t('lbl_water_stress'), color: '#03a9f4', img: img_cwsi },
+        { id: 'lst', icon: 'fa-temperature-high', label: t('lbl_land_temp'), color: '#ff5722', img: img_lst },
+        { id: 'kc', icon: 'fa-chart-line', label: t('lbl_crop_coeff'), color: '#9c27b0', img: img_kc },
+        { id: 'etc', icon: 'fa-cloud-rain', label: t('lbl_evap_etc'), color: '#607d8b', img: img_etc },
+        { id: 'irrigation_need', icon: 'fa-faucet-drip', label: t('lbl_irrigation'), color: '#2196f3', img: img_irrigation },
+        { id: 'soilmoisture', icon: 'fa-droplet-slash', label: t('lbl_soil_moisture'), color: '#795548', img: img_soil },
+        { id: 'weather', icon: 'fa-cloud-sun', label: t('lbl_weather'), color: '#607d8b', img: img_weather },
     ];
 
     const zonalLayers = [
-        { id: 'vra_pca', icon: 'fa-wand-magic-sparkles', label: 'Crop Health', color: '#9c27b0', img: img_ndvi },
-        { id: 'vra_ndvi', icon: 'fa-leaf', label: 'NDVI', color: '#4caf50', img: img_ndvi },
-        { id: 'vra_cwsi', icon: 'fa-droplet', label: 'CWSI', color: '#03a9f4', img: img_cwsi },
-        { id: 'vra_kc', icon: 'fa-chart-line', label: 'Kc', color: '#9c27b0', img: img_kc },
-        { id: 'vra_lst', icon: 'fa-temperature-high', label: 'LST', color: '#ff5722', img: img_lst },
-        { id: 'vra_etc', icon: 'fa-cloud-rain', label: 'ETc', color: '#9c27b0', img: img_etc },
-        { id: 'vra_irrigation_need', icon: 'fa-faucet-drip', label: 'Irrigation', color: '#2196f3', img: img_irrigation },
-        { id: 'vra_soilmoisture', icon: 'fa-droplet-slash', label: 'Soil Moisture', color: '#795548', img: img_soil },
+        { id: 'vra_pca', icon: 'fa-wand-magic-sparkles', label: t('lbl_crop_health'), color: '#9c27b0', img: img_ndvi },
+        { id: 'vra_ndvi', icon: 'fa-leaf', label: t('lbl_ndvi'), color: '#4caf50', img: img_ndvi },
+        { id: 'vra_cwsi', icon: 'fa-droplet', label: t('lbl_water_stress'), color: '#03a9f4', img: img_cwsi },
+        { id: 'vra_kc', icon: 'fa-chart-line', label: t('lbl_crop_coeff'), color: '#9c27b0', img: img_kc },
+        { id: 'vra_lst', icon: 'fa-temperature-high', label: t('lbl_land_temp'), color: '#ff5722', img: img_lst },
+        { id: 'vra_etc', icon: 'fa-cloud-rain', label: t('lbl_evap_etc'), color: '#9c27b0', img: img_etc },
+        { id: 'vra_irrigation_need', icon: 'fa-faucet-drip', label: t('lbl_irrigation'), color: '#2196f3', img: img_irrigation },
+        { id: 'vra_soilmoisture', icon: 'fa-droplet-slash', label: t('lbl_soil_moisture'), color: '#795548', img: img_soil },
     ];
 
     const activeLayers = layerSubTab === 'analysis' ? allLayers : zonalLayers;
     const activeLayerInfo = activeLayers.find(l => l.id === selectedLayer);
 
     const tabs = [
-        { id: 'layers', icon: 'fa-layer-group', label: 'Layers' },
-        { id: 'forecast', icon: 'fa-wand-magic-sparkles', label: 'Forecast' },
-        { id: 'drone', icon: 'drone', label: 'Drone' },
-        { id: 'draw', icon: 'fa-pen-to-square', label: 'Draw' },
-        { id: 'compare', icon: 'fa-code-compare', label: 'Compare' },
-        { id: 'clear', icon: 'fa-rotate-left', label: 'Clear' },
+        { id: 'layers', icon: 'fa-layer-group', label: t('tab_layers') },
+        { id: 'forecast', icon: 'fa-wand-magic-sparkles', label: t('tab_forecast') },
+        { id: 'drone', icon: 'drone', label: t('tab_drone') },
+        { id: 'draw', icon: 'fa-pen-to-square', label: t('tab_draw') },
+        { id: 'compare', icon: 'fa-code-compare', label: t('tab_compare') },
+        { id: 'clear', icon: 'fa-rotate-left', label: t('tab_clear') },
     ];
 
     return (
@@ -213,7 +213,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                 <div className="panel compact-panel">
                     <h3 className="sb2-header-title">
                         <i className="fa-solid fa-calendar-days"></i>
-                        <span>{activeField?.sowingDate ? 'Crop Observation Window' : t('select_date_range')}</span>
+                        <span>{activeField?.sowingDate ? t('crop_obs_window') : t('select_date_range')}</span>
                     </h3>
 
                     {/* Sowing Date Auto-Sync Card (Optimized & User-friendly) */}
@@ -226,20 +226,20 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                 </div>
                                 <span className="crop-cycle-badge">
                                     <i className="fa-solid fa-arrows-rotate" style={{ fontSize: '9px' }}></i>
-                                    Auto Sowing
+                                    {t('auto_sowing')}
                                 </span>
                             </div>
 
                             <div className="crop-cycle-dates">
                                 <div className="cycle-date-col">
-                                    <span className="cycle-date-lbl">Sowing (Start)</span>
+                                    <span className="cycle-date-lbl">{t('sowing_start')}</span>
                                     <span className="cycle-date-val">{formatDateDMY(startDate || activeField.sowingDate)}</span>
                                 </div>
                                 <div className="cycle-arrow">
                                     <i className="fa-solid fa-arrow-right-long"></i>
                                 </div>
                                 <div className="cycle-date-col" style={{ textAlign: 'right' }}>
-                                    <span className="cycle-date-lbl">Today (End)</span>
+                                    <span className="cycle-date-lbl">{t('today_end')}</span>
                                     <span className="cycle-date-val">{formatDateDMY(endDate || today)}</span>
                                 </div>
                             </div>
@@ -250,7 +250,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                 onClick={() => setShowCustomDates(prev => !prev)}
                             >
                                 <i className={`fa-solid ${showCustomDates ? 'fa-chevron-up' : 'fa-sliders'}`}></i>
-                                <span>{showCustomDates ? 'Hide Custom Dates' : 'Change Dates / Custom Range'}</span>
+                                <span>{showCustomDates ? t('hide_custom_dates') : t('change_dates')}</span>
                             </button>
                         </div>
                     )}
@@ -272,7 +272,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                             title="Reset to Sowing Date"
                                         >
                                             <i className="fa-solid fa-seedling" style={{ marginRight: '3px' }}></i>
-                                            Sowing
+                                            {t('sowing_pill')}
                                         </button>
                                     )}
                                     {(() => {
@@ -309,11 +309,11 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
 
                                         return (
                                             <>
-                                                <button type="button" className={`preset-pill ${isActive(30) ? 'active' : ''}`} onClick={() => setQuickDateRange(30)}>30 Days</button>
-                                                <button type="button" className={`preset-pill ${isActive(90) ? 'active' : ''}`} onClick={() => setQuickDateRange(90)}>3 Months</button>
-                                                <button type="button" className={`preset-pill ${isActive(180) ? 'active' : ''}`} onClick={() => setQuickDateRange(180)}>6 Months</button>
-                                                <button type="button" className={`preset-pill ${isActive('kharif') ? 'active' : ''}`} onClick={() => setSeasonalRange('kharif')}>Kharif</button>
-                                                <button type="button" className={`preset-pill ${isActive('rabi') ? 'active' : ''}`} onClick={() => setSeasonalRange('rabi')}>Rabi</button>
+                                                <button type="button" className={`preset-pill ${isActive(30) ? 'active' : ''}`} onClick={() => setQuickDateRange(30)}>{t('days_30')}</button>
+                                                <button type="button" className={`preset-pill ${isActive(90) ? 'active' : ''}`} onClick={() => setQuickDateRange(90)}>{t('months_3')}</button>
+                                                <button type="button" className={`preset-pill ${isActive(180) ? 'active' : ''}`} onClick={() => setQuickDateRange(180)}>{t('months_6')}</button>
+                                                <button type="button" className={`preset-pill ${isActive('kharif') ? 'active' : ''}`} onClick={() => setSeasonalRange('kharif')}>{t('kharif_pill')}</button>
+                                                <button type="button" className={`preset-pill ${isActive('rabi') ? 'active' : ''}`} onClick={() => setSeasonalRange('rabi')}>{t('rabi_pill')}</button>
                                             </>
                                         );
                                     })()}
@@ -322,7 +322,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
 
                             <div className="date-inputs-card">
                                 <div className="date-field">
-                                    <label htmlFor="start">Start</label>
+                                    <label htmlFor="start">{t('start_short')}</label>
                                     <div className="date-input-wrapper">
                                         <input id="start" type="date" max={today} value={startDate} onChange={handleStartDateChange} />
                                     </div>
@@ -331,7 +331,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                     <i className="fa-solid fa-arrow-right-long"></i>
                                 </div>
                                 <div className="date-field">
-                                    <label htmlFor="end">End</label>
+                                    <label htmlFor="end">{t('end_short')}</label>
                                     <div className="date-input-wrapper">
                                         <input id="end" type="date" max={today} value={endDate} onChange={handleEndDateChange} />
                                     </div>
@@ -387,7 +387,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                         <div className="sb2-opacity-block">
                             <div className="sb2-opacity-row">
                                 <span className="sb2-opacity-label">
-                                    <i className="fa-solid fa-circle-half-stroke"></i> Layer Opacity
+                                    <i className="fa-solid fa-circle-half-stroke"></i> {t('layer_opacity')}
                                 </span>
                                 <span className="sb2-opacity-val">{opacity}%</span>
                             </div>
@@ -407,13 +407,13 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                 className={`sb2-subtab ${layerSubTab === 'analysis' ? 'active' : ''}`}
                                 onClick={() => setLayerSubTab('analysis')}
                             >
-                                <i className="fa-solid fa-satellite-dish"></i> Analysis
+                                <i className="fa-solid fa-satellite-dish"></i> {t('subtab_analysis')}
                             </button>
                             <button
                                 className={`sb2-subtab ${layerSubTab === 'zonal' ? 'active' : ''}`}
                                 onClick={() => setLayerSubTab('zonal')}
                             >
-                                <i className="fa-solid fa-map"></i> Zonal
+                                <i className="fa-solid fa-map"></i> {t('subtab_zonal')}
                             </button>
                         </div>
 
@@ -427,7 +427,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                 </>
                             ) : (
                                 <span className="sb2-placeholder">
-                                    <i className="fa-regular fa-hand-pointer"></i> Select a layer below
+                                    <i className="fa-regular fa-hand-pointer"></i> {t('select_layer_below')}
                                 </span>
                             )}
                         </div>
@@ -466,7 +466,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                     </div>
                 )}
 
-                {/* 🔮🔮 FORECAST TAB 🔮🔮 */}
+                {/* FORECAST TAB */}
                 {activeTab === 'forecast' && (
                     <div style={{ padding: '0 8px', height: '100%', overflowY: 'auto' }}>
                         <SidebarForecastTab
@@ -483,7 +483,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                         <div className="sb2-opacity-block">
                             <div className="sb2-opacity-row">
                                 <span className="sb2-opacity-label">
-                                    <i className="fa-solid fa-circle-half-stroke"></i> Drone Opacity
+                                    <i className="fa-solid fa-circle-half-stroke"></i> {t('drone_opacity')}
                                 </span>
                                 <span className="sb2-opacity-val">{opacity}%</span>
                             </div>
@@ -504,7 +504,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                 {activeTab === 'draw' && (
                     <div className="sb2-panel">
                         <div className="sb2-section-label">
-                            <i className="fa-solid fa-vector-square"></i> Drawing Tools
+                            <i className="fa-solid fa-vector-square"></i> {t('drawing_tools')}
                         </div>
                         <div className="sb2-draw-grid">
                             <div className="sb2-draw-card" onClick={() => window.mapFunctions?.startDrawPolygon()}>
@@ -512,8 +512,8 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                     <i className="fa-solid fa-draw-polygon"></i>
                                 </div>
                                 <div>
-                                    <div className="sb2-draw-title">Polygon</div>
-                                    <div className="sb2-draw-desc">Draw custom shape</div>
+                                    <div className="sb2-draw-title">{t('polygon_title')}</div>
+                                    <div className="sb2-draw-desc">{t('polygon_desc')}</div>
                                 </div>
                             </div>
                             <div className="sb2-draw-card" onClick={() => window.mapFunctions?.startDrawRectangle()}>
@@ -521,27 +521,27 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                                     <i className="fa-regular fa-square"></i>
                                 </div>
                                 <div>
-                                    <div className="sb2-draw-title">Rectangle</div>
-                                    <div className="sb2-draw-desc">Draw box area</div>
+                                    <div className="sb2-draw-title">{t('rectangle_title')}</div>
+                                    <div className="sb2-draw-desc">{t('rectangle_desc')}</div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="sb2-section-label" style={{ marginTop: '16px' }}>
-                            <i className="fa-solid fa-sliders"></i> Edit &amp; Manage
+                            <i className="fa-solid fa-sliders"></i> {t('edit_manage')}
                         </div>
                         <div className="sb2-edit-grid">
                             <button className="sb2-edit-btn" onClick={() => window.mapFunctions?.startEditShapes()}>
                                 <i className="fa-solid fa-pen-to-square"></i>
-                                <span>Edit</span>
+                                <span>{t('edit_btn')}</span>
                             </button>
                             <button className="sb2-edit-btn sb2-save" onClick={() => window.mapFunctions?.saveEdits()}>
                                 <i className="fa-solid fa-circle-check"></i>
-                                <span>Save</span>
+                                <span>{t('save_btn')}</span>
                             </button>
                             <button className="sb2-edit-btn sb2-del" onClick={() => window.mapFunctions?.deleteShapes()}>
                                 <i className="fa-solid fa-trash-can"></i>
-                                <span>Delete</span>
+                                <span>{t('delete_btn')}</span>
                             </button>
                         </div>
                     </div>
@@ -551,10 +551,10 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                 {activeTab === 'compare' && (
                     <div className="sb2-panel">
                         <div className="sb2-section-label">
-                            <i className="fa-solid fa-code-compare"></i> Layer Comparison
+                            <i className="fa-solid fa-code-compare"></i> {t('layer_comparison')}
                         </div>
                         <button onClick={addToManagedLayers} className="btn" style={{ width: '100%', marginBottom: '12px', fontSize: '12px', padding: '9px 12px' }}>
-                            <i className="fa-solid fa-plus"></i> Add Current Layer
+                            <i className="fa-solid fa-plus"></i> {t('add_current_layer')}
                         </button>
 
                         {droneLayer && (
@@ -566,7 +566,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                         {managedLayers.length === 0 ? (
                             <div className="sb2-empty-state">
                                 <i className="fa-solid fa-layer-group"></i>
-                                <p>Load a layer on the map, then click "Add Current Layer" to compare.</p>
+                                <p>{t('compare_empty')}</p>
                             </div>
                         ) : (
                             <div className="sb2-compare-list">
@@ -590,7 +590,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
 
                         {managedLayers.length > 1 && (
                             <button onClick={handleCompare} className="btn" style={{ width: '100%', marginTop: '12px', background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)', fontSize: '12px', padding: '9px 12px' }}>
-                                <i className="fa-solid fa-code-compare"></i> Compare Selected
+                                <i className="fa-solid fa-code-compare"></i> {t('compare_selected')}
                             </button>
                         )}
                     </div>
@@ -603,9 +603,9 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                             <div className="sb2-clear-icon">
                                 <i className="fa-solid fa-rotate-left"></i>
                             </div>
-                            <h4 className="sb2-clear-title">Clear Map</h4>
+                            <h4 className="sb2-clear-title">{t('clear_map_title')}</h4>
                             <p className="sb2-clear-desc">
-                                This will remove all layers, drawn shapes, and the area of interest from the map. This action cannot be undone.
+                                {t('clear_map_desc')}
                             </p>
                             <button
                                 className="btn sb2-clear-btn"
@@ -634,7 +634,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                         title={t('irrigation_calendar')}
                     >
                         <i className={`fa-solid ${irrigationCalendar ? 'fa-calendar-check' : 'fa-wand-magic-sparkles'}`}></i>
-                        <span>{irrigationCalendar ? 'View Plan' : 'Irrigation Calendar'}</span>
+                        <span>{irrigationCalendar ? t('view_plan') : t('irrigation_calendar')}</span>
                     </button>
                     <button
                         className="footer-btn"
@@ -643,7 +643,7 @@ function Sidebar({ onFetchData, onLayerChange, onClearMap, onVectorUpload, onGen
                         title={t('generate_report')}
                     >
                         <i className="fa-solid fa-file-pdf"></i>
-                        <span>Report</span>
+                        <span>{t('report_btn')}</span>
                     </button>
                 </div>
             </div>

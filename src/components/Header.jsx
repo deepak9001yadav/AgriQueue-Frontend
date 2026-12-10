@@ -213,7 +213,7 @@ function Header({ onLocationSelect, mapCenter }) {
                         }}
                     >
                         <i className="fa-solid fa-satellite-dish"></i>
-                        <span>Satellite Observation</span>
+                        <span>{t('nav_satellite')}</span>
                     </button>
                     <button
                         onClick={() => {
@@ -238,7 +238,7 @@ function Header({ onLocationSelect, mapCenter }) {
                         }}
                     >
                         <i className="fa-solid fa-tower-broadcast"></i>
-                        <span>Microclimate Condition</span>
+                        <span>{t('nav_microclimate')}</span>
                     </button>
                 </div>
 
@@ -247,7 +247,7 @@ function Header({ onLocationSelect, mapCenter }) {
                     title="Go to Dashboard"
                     className="dashboard-btn"
                 >
-                    <span>Dashboard</span>
+                    <span>{t('nav_dashboard')}</span>
                 </button>
             </div>
 
@@ -349,7 +349,7 @@ function Header({ onLocationSelect, mapCenter }) {
 
                         <div className="dropdown-item" style={{ cursor: 'default' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '8px' }}>
-                                <span>Language</span>
+                                <span>{t('language_label')}</span>
                             </div>
                             <div className="lang-switch" role="tablist" aria-label="Language switch" style={{ display: 'flex', gap: '5px' }}>
                                 <button
@@ -364,7 +364,7 @@ function Header({ onLocationSelect, mapCenter }) {
                                     onClick={() => handleLanguageChange('hi')}
                                     style={{ flex: 1, textAlign: 'center', justifyContent: 'center' }}
                                 >
-                                    Hindi
+                                    हिंदी
                                 </button>
                             </div>
                         </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { t } from '../utils/translations';
 
 const layerLegends = {
     ndvi: {
@@ -410,7 +411,7 @@ function MapLegend({ layerType, stats }) {
 
             <div className="legend-header">
                 {/*<i className={`fas ${isExpanded ? 'fa-chevron-down' : 'fa-list-ul'} legend-toggle-icon`}></i>*/}
-                <span className="legend-title">{isExpanded ? title : 'Legend'}</span>
+                <span className="legend-title">{isExpanded ? title : t('legend_title')}</span>
                 {!isExpanded && <div className="legend-preview-colors">
                     {displayItems.slice(0, 3).map((item, i) => (
                         <div key={i} className="preview-dot" style={{ backgroundColor: item.color }}></div>

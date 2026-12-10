@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { uploadDrone } from '../utils/api';
+import { t } from '../utils/translations';
 import Swal from 'sweetalert2';
 import DroneIcon from './DroneIcon';
 
@@ -102,7 +103,7 @@ export default function DroneUploadSection() {
     return (
         <div className="sb2-panel drone-upload-panel">
             <div className="sb2-section-label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <DroneIcon size={16} /> Drone Data Induction
+                <DroneIcon size={16} /> {t('drone_title')}
             </div>
             
             {!droneLayer ? (
@@ -138,24 +139,24 @@ export default function DroneUploadSection() {
                         <div className="drone-spinner-wrapper" style={{ padding: '20px 0' }}>
                             <i className="fa-solid fa-circle-notch fa-spin fa-3x" style={{ color: 'var(--krishi-green, #4caf50)' }}></i>
                             <div style={{ marginTop: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                                Warp, Color &amp; Calculate Stats...
+                                {t('drone_processing')}
                             </div>
                         </div>
                     ) : (
                         <>
                             <i className="fa-solid fa-cloud-arrow-up fa-3x" style={{ color: 'var(--krishi-green, #4caf50)' }}></i>
                             <h4 style={{ margin: '5px 0', fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                                Drag &amp; Drop GeoTIFF
+                                {t('drone_drag_drop')}
                             </h4>
                             <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary, #888)' }}>
-                                Supports .tif or .tiff formats up to 50MB
+                                {t('drone_supports')}
                             </p>
                             <button 
                                 className="btn action-btn-sm" 
                                 type="button"
                                 style={{ marginTop: '5px', pointerEvents: 'none' }}
                             >
-                                Browse Files
+                                {t('drone_browse')}
                             </button>
                         </>
                     )}
@@ -194,7 +195,7 @@ export default function DroneUploadSection() {
                             }}
                             title="Remove Drone Image"
                         >
-                            <i className="fa-solid fa-trash-can"></i> Clear
+                            <i className="fa-solid fa-trash-can"></i> {t('drone_clear')}
                         </button>
                     </div>
 
@@ -206,7 +207,7 @@ export default function DroneUploadSection() {
                     {droneLayer.stats && (
                         <div className="drone-stats-mini" style={{ marginTop: '12px' }}>
                             <div style={{ fontSize: '11px', fontWeight: 700, marginBottom: '8px', color: 'var(--text-secondary)' }}>
-                                <i className="fa-solid fa-chart-simple"></i> Raster Statistics
+                                <i className="fa-solid fa-chart-simple"></i> {t('drone_stats')}
                             </div>
                             <div style={{
                                 display: 'grid',
@@ -214,19 +215,19 @@ export default function DroneUploadSection() {
                                 gap: '6px'
                             }}>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '6px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>Mean</div>
+                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>{t('opt_mean_label')}</div>
                                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{droneLayer.stats.mean}</div>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '6px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>Median</div>
+                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>{t('opt_median_label')}</div>
                                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{droneLayer.stats.median}</div>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '6px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>Min</div>
+                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>{t('opt_min_label')}</div>
                                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{droneLayer.stats.min}</div>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '6px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>Max</div>
+                                    <div style={{ fontSize: '9px', color: 'var(--text-secondary)' }}>{t('opt_max_label')}</div>
                                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{droneLayer.stats.max}</div>
                                 </div>
                             </div>

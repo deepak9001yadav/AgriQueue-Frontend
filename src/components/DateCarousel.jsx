@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
+import { t } from '../utils/translations';
 import { BASE_URL } from '../utils/api';
 import './DateCarousel.css';
 
 const DateCarousel = ({ onDateSelect }) => {
-    const { drawnAOI, startDate, endDate } = useApp();
+    const { drawnAOI, startDate, endDate, language } = useApp();
     const [dateItems, setDateItems] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedDate, setSelectedDate] = useState(null);
@@ -77,7 +78,7 @@ const DateCarousel = ({ onDateSelect }) => {
     return (
         <div className="date-carousel-container">
             <div className="date-carousel-header">
-                <span className="date-carousel-title">Available Imagery Dates ({dateItems.length})</span>
+                <span className="date-carousel-title">{t('available_imagery_dates')} ({dateItems.length})</span>
                 {loading && <div className="loading-spinner-tiny"></div>}
             </div>
 

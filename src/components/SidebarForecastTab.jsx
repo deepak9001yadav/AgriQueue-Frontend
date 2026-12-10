@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { startForecast, pollForecast, getForecastFrameUrl, getAuthHeaders, fetchAvailableDates, BASE_URL } from '../utils/api';
 import Swal from 'sweetalert2';
 import { useApp } from '../context/AppContext';
+import { t } from '../utils/translations';
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -166,7 +167,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
     // ── Start forecast: date picker dialog ───────────────────────────────────
     const handleStart = useCallback(async () => {
         if (!aoi) {
-            Swal.fire({ icon: 'warning', title: 'No AOI', text: 'Please draw a field boundary first.', confirmButtonColor: 'var(--krishi-green)' });
+            Swal.fire({ icon: 'warning', title: t('no_aoi_title'), text: t('draw_boundary_first_msg'), confirmButtonText: t('ok_btn'), confirmButtonColor: 'var(--krishi-green)' });
             return;
         }
 
@@ -180,7 +181,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
             : [...new Set((chartData || []).map(d => d.date).filter(Boolean))].sort();
 
         if (allDates.length === 0) {
-            Swal.fire({ icon: 'warning', title: 'No Data', text: 'Fetch field data first to see available dates.', confirmButtonColor: 'var(--krishi-green)' });
+            Swal.fire({ icon: 'warning', title: t('no_data_title'), text: t('fetch_data_dates_msg'), confirmButtonText: t('ok_btn'), confirmButtonColor: 'var(--krishi-green)' });
             return;
         }
 
@@ -233,7 +234,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
             const { default: turf } = await import('@turf/turf');
             const areaSqM = turf.area(aoi);
             if (areaSqM > 5_000_000) {
-                Swal.fire({ icon: 'warning', title: 'AOI Too Large', text: 'Please select an area ≤ 500 ha.', confirmButtonColor: 'var(--krishi-green)' });
+                Swal.fire({ icon: 'warning', title: t('aoi_too_large_title'), text: t('aoi_too_large_msg'), confirmButtonText: t('ok_btn'), confirmButtonColor: 'var(--krishi-green)' });
                 return;
             }
         } catch (_) { }
@@ -311,14 +312,14 @@ export default function SidebarForecastTab({ aoi, chartData }) {
                 <div style={{ textAlign: 'center', padding: '20px 0' }}>
                     <div style={{ fontSize: '40px', marginBottom: '10px' }}>🔮</div>
                     <p style={{ color: '#64748b', fontSize: '13px', marginBottom: '20px', lineHeight: 1.5 }}>
-                        Generate an 8-day pixel-level forecast of Crop Water Stress (CWSI) and Evapotranspiration (ETc).
+                        {t('forecast_intro')}
                     </p>
                     <button 
                         onClick={handleStart} 
                         className="btn" 
                         style={{ background: 'linear-gradient(135deg, var(--krishi-green), #0a8f42)', width: '100%', fontWeight: 'bold' }}
                     >
-                        Define Anchors & Run
+                        {t('forecast_run_btn')}
                     </button>
                 </div>
             )}
@@ -331,8 +332,8 @@ export default function SidebarForecastTab({ aoi, chartData }) {
                         border: '3px solid rgba(74,222,128,0.2)', borderTop: '3px solid var(--krishi-green)',
                         animation: 'spin 1s linear infinite' 
                     }} />
-                    <p style={{ color: 'var(--krishi-green)', fontWeight: 600, fontSize: 14 }}>{progress || 'Starting...'}</p>
-                    <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 8 }}>This may take 60–120 seconds.</p>
+                    <p style={{ color: 'var(--krishi-green)', fontWeight: 600, fontSize: 14 }}>{progress || t('forecast_running')}</p>
+                    <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 8 }}>{t('forecast_wait')}</p>
                 </div>
             )}
 
@@ -340,9 +341,9 @@ export default function SidebarForecastTab({ aoi, chartData }) {
             {phase === 'error' && (
                 <div style={{ textAlign: 'center', padding: '20px 0' }}>
                     <div style={{ fontSize: '30px', marginBottom: '10px' }}>⚠️</div>
-                    <p style={{ color: '#ef4444', fontWeight: 600, marginBottom: '8px' }}>Forecast failed</p>
+                    <p style={{ color: '#ef4444', fontWeight: 600, marginBottom: '8px' }}>{t('forecast_failed')}</p>
                     <p style={{ color: '#64748b', fontSize: 13, wordBreak: 'break-word', marginBottom: '20px' }}>{progress}</p>
-                    <button onClick={() => setPhase('idle')} className="btn" style={{ width: '100%' }}>Try Again</button>
+                    <button onClick={() => setPhase('idle')} className="btn" style={{ width: '100%' }}>{t('forecast_retry')}</button>
                 </div>
             )}
 

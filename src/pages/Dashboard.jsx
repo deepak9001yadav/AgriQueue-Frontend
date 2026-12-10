@@ -7,12 +7,25 @@ import 'leaflet/dist/leaflet.css';
 import Swal from 'sweetalert2';
 import { getFields, saveField, getLastIrrigationCalendar, getUserAreaSummary, getIoTData, getLocationDetails } from '../utils/api';
 import { formatDateDMY } from '../utils/dateUtils';
+import { t, getLanguage, setLanguage } from '../utils/translations';
 import { kml } from '@mapbox/togeojson';
 import './Dashboard.css';
 
 function Dashboard() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const [lang, setLangState] = useState(() => {
+        const saved = localStorage.getItem('krishizest_lang');
+        const initial = saved === 'hi' ? 'hi' : 'en';
+        setLanguage(initial);
+        return initial;
+    });
+    const toggleLanguage = () => {
+        const next = lang === 'hi' ? 'en' : 'hi';
+        setLanguage(next);
+        localStorage.setItem('krishizest_lang', next);
+        setLangState(next);
+    };
     const [isDarkMode, setIsDarkMode] = useState(false);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [fields, setFields] = useState([]);
@@ -867,13 +880,21 @@ function Dashboard() {
                         <img src="/static/Logo.jpg" alt="KrishiZest" style={{ height: 48 }} />
                     </Link>
                     <nav className="nav-links">
-                        <Link to="/dashboard" className="nav-link active">Dashboard</Link>
-                        <Link to="/fields" className="nav-link">Fields</Link>
-                        <Link to="/expenditures" className="nav-link">Expenditures</Link>
+                        <Link to="/dashboard" className="nav-link active">{t('nav_dashboard')}</Link>
+                        <Link to="/fields" className="nav-link">{t('nav_fields')}</Link>
+                        <Link to="/expenditures" className="nav-link">{t('nav_expenditures')}</Link>
                     </nav>
                 </div>
                 <div className="nav-right">
-                    {/* NEW: User Name Display */}
+                    <button
+                        type="button"
+                        onClick={toggleLanguage}
+                        className="theme-toggle"
+                        title={t('language_label')}
+                        style={{ width: 'auto', padding: '0 12px', fontSize: '13px', fontWeight: 600 }}
+                    >
+                        {lang === 'hi' ? 'English' : 'हिंदी'}
+                    </button>
 
                     <button className="theme-toggle" onClick={toggleDarkMode}>
                         <i className={`fas ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i>
@@ -894,7 +915,7 @@ function Dashboard() {
                                 <div className="user-email">{user?.email}</div>
                             </div>
                             <button className="dropdown-item" onClick={handleLogout}>
-                                <i className="fas fa-sign-out-alt"></i> Logout
+                                <i className="fas fa-sign-out-alt"></i> {lang === 'hi' ? 'बाहर निकलें' : 'Logout'}
                             </button>
                         </div>
                     </div>
@@ -906,14 +927,12 @@ function Dashboard() {
                 <div className="page-header">
                     <div>
                         <h1 className="page-title">
-                            {/* MODIFIED: RENDER THE FULL NAME AND "DASHBOARD" */}
                             {user?.name ? (
                                 <span>
-                                    {user.name}
-                                    &nbsp;Dashboard
+                                    {user.name} — {t('nav_dashboard')}
                                 </span>
                             ) : (
-                                'Dashboard' // Fallback if no user name exists
+                                t('nav_dashboard')
                             )}
                         </h1>
                     </div>
@@ -1233,7 +1252,7 @@ function Dashboard() {
                                 </div>
                             )}
                         </div>
-                        <Link to="/fields" className="view-all-link">View All Fields</Link>
+                        <Link to="/fields" className="view-all-link">{lang === 'hi' ? 'सभी खेत देखें' : 'View All Fields'}</Link>
                     </div>
 
                     {/* Recommendations Card */}

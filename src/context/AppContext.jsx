@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import Swal from 'sweetalert2';
+import { setLanguage as setTranslationLang } from '../utils/translations';
 
 const AppContext = createContext(null);
 
@@ -7,8 +8,23 @@ export function AppProvider({ children }) {
     // Theme state
     const [isDarkMode, setIsDarkMode] = useState(false);
 
-    // Language state
-    const [language, setLanguage] = useState('en');
+    // Language state (persisted in localStorage)
+    const [language, setLanguageState] = useState(() => {
+        const saved = localStorage.getItem('krishizest_lang');
+        return saved === 'hi' ? 'hi' : 'en';
+    });
+
+    useEffect(() => {
+        setTranslationLang(language);
+        localStorage.setItem('krishizest_lang', language);
+    }, [language]);
+
+    const setLanguage = useCallback((lang) => {
+        const normalized = lang === 'hi' ? 'hi' : 'en';
+        setTranslationLang(normalized);
+        localStorage.setItem('krishizest_lang', normalized);
+        setLanguageState(normalized);
+    }, []);
 
     // Sidebar states
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);

@@ -16,41 +16,42 @@ import IoTSensorPanel from '../components/IoTSensorPanel';
 import { fetchDailyData, fetchIrrigationCalendar, fetchGeeTile, fetchVraMap, generateReport, getFields, BASE_URL } from '../utils/api';
 import { getLayerDisplayName } from '../utils/layerConstants';
 import { formatDateDMY } from '../utils/dateUtils';
+import { t } from '../utils/translations';
 import Swal from 'sweetalert2';
 import '../index.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
-// --- 1. DEFINE CONSTANTS HERE (Must be outside the function) ---
-const FETCH_MESSAGES = [
-  "Connecting to Earth Engine...",
-  "Filtering cloud cover...",
-  "Calculating NDVI & ETo indices...",
-  "Aggregating daily statistics...",
-  "Finalizing data visualization..."
+// --- 1. DEFINE TRANSLATED LOADER MESSAGES ---
+const getFetchMessages = () => [
+  t('fetch_msg_1'),
+  t('fetch_msg_2'),
+  t('fetch_msg_3'),
+  t('fetch_msg_4'),
+  t('fetch_msg_5'),
 ];
 
-const LAYER_MESSAGES = [
-  "Fetching satellite tiles...",
-  "Applying color palette...",
-  "Enhancing resolution...",
-  "Rendering map layer...",
-  "Optimizing visuals..."
+const getLayerMessages = () => [
+  t('layer_msg_1'),
+  t('layer_msg_2'),
+  t('layer_msg_3'),
+  t('layer_msg_4'),
+  t('layer_msg_5'),
 ];
 
-const IRRIGATION_MESSAGES = [
-  "Analyzing soil moisture data...",
-  "Calculating crop water requirements...",
-  "Evaluating weather forecast...",
-  "Scheduling irrigation events...",
-  "Finalizing calendar..."
+const getIrrigationMessages = () => [
+  t('irr_msg_1'),
+  t('irr_msg_2'),
+  t('irr_msg_3'),
+  t('irr_msg_4'),
+  t('irr_msg_5'),
 ];
 
-const REPORT_MESSAGES = [
-  "Compiling field statistics...",
-  "Generating trend charts...",
-  "Formatting layout...",
-  "Creating PDF document...",
-  "Preparing download..."
+const getReportMessages = () => [
+  t('report_msg_1'),
+  t('report_msg_2'),
+  t('report_msg_3'),
+  t('report_msg_4'),
+  t('report_msg_5'),
 ];
 
 
@@ -61,7 +62,7 @@ function SmartLoader({ visible, title, messages }) {
   const [messageIndex, setMessageIndex] = useState(0);
 
   // Use provided messages or fallback
-  const currentMessages = messages && messages.length > 0 ? messages : FETCH_MESSAGES;
+  const currentMessages = messages && messages.length > 0 ? messages : getFetchMessages();
 
   useEffect(() => {
     if (!visible) {
@@ -352,8 +353,9 @@ function AppContent() {
     if (!drawnAOI) {
       Swal.fire({
         icon: 'warning',
-        title: 'Missing Information',
-        text: 'Please draw an Area of Interest (AOI) on the map or select a field first.',
+        title: t('missing_info_title'),
+        text: t('missing_aoi_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -375,8 +377,9 @@ function AppContent() {
     if (!effectiveStart) {
       Swal.fire({
         icon: 'warning',
-        title: 'Missing Date',
-        text: 'Please select a start date or choose a field with a sowing date.',
+        title: t('missing_date_title'),
+        text: t('missing_date_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -389,8 +392,9 @@ function AppContent() {
     if (diffDays > 365) {
       Swal.fire({
         icon: 'warning',
-        title: 'Date Range Too Large',
-        text: 'The selected date range is over 12 months (> 365 days). Please adjust the start date to within the last 365 days for satellite analysis.',
+        title: t('date_range_large_title'),
+        text: t('date_range_large_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -399,8 +403,8 @@ function AppContent() {
     // START SMART LOADER
     setSmartLoader({
       visible: true,
-      title: 'Fetching Field Data...',
-      messages: FETCH_MESSAGES
+      title: t('fetching_field_data'),
+      messages: getFetchMessages()
     });
     setLoadingState('isFetchingData', true);
 
@@ -428,8 +432,9 @@ function AppContent() {
 
         Swal.fire({
           icon: 'warning',
-          title: 'Processing Error',
+          title: t('processing_error_title'),
           html,
+          confirmButtonText: t('ok_btn'),
           confirmButtonColor: 'var(--krishi-green)',
         });
         return;
@@ -440,7 +445,7 @@ function AppContent() {
       if (!data || (Array.isArray(data) && data.length === 0) || (data && data.error)) {
         setSmartLoader(prev => ({ ...prev, visible: false })); // Stop loader
 
-        let errorMessage = 'No data was found for the selected area and date range.';
+        let errorMessage = t('no_data_avail_msg');
         let errorDetails = '';
 
         if (data && data.error) {
@@ -448,15 +453,16 @@ function AppContent() {
           if (errorMessage.includes('No cloud-free Landsat imagery')) {
             errorDetails = '<br><br><strong>Suggestions:</strong><br>• Try adjusting the date range<br>• Increase cloud filter tolerance<br>• Select a different area';
           } else if (errorMessage.includes('Date range too large')) {
-            errorMessage = 'Date Range Too Large';
-            errorDetails = '<br><br>Please select ≤ 12 months (≤ 365 days).';
+            errorMessage = t('date_range_large_title');
+            errorDetails = `<br><br>${t('date_range_large_short')}`;
           }
         }
 
         Swal.fire({
           icon: 'info',
-          title: 'No Data Available',
+          title: t('no_data_avail_title'),
           html: errorMessage + errorDetails,
+          confirmButtonText: t('ok_btn'),
           confirmButtonColor: 'var(--krishi-green)',
         });
         return;
@@ -516,27 +522,27 @@ function AppContent() {
       setSmartLoader(prev => ({ ...prev, visible: false }));
 
       Swal.fire({
-        title: 'Analysis Complete!',
+        title: t('analysis_complete_title'),
         html: `
           <div class="analysis-result-card">
             <div class="result-item">
               <div class="result-icon status"><i class="fas fa-check-circle"></i></div>
               <div class="result-content">
-                <div class="result-label">Status</div>
-                <div class="result-value">Data successfully analyzed</div>
+                <div class="result-label">${t('status_label')}</div>
+                <div class="result-value">${t('status_analyzed_msg')}</div>
               </div>
             </div>
             <div class="result-item">
               <div class="result-icon points"><i class="fas fa-database"></i></div>
               <div class="result-content">
-                <div class="result-label">Data Points</div>
-                <div class="result-value">${data.length} records retrieved</div>
+                <div class="result-label">${t('data_points_label')}</div>
+                <div class="result-value">${data.length} ${t('records_retrieved')}</div>
               </div>
             </div>
             <div class="result-item">
               <div class="result-icon range"><i class="fas fa-calendar-alt"></i></div>
               <div class="result-content">
-                <div class="result-label">Analysis Range</div>
+                <div class="result-label">${t('analysis_range_label')}</div>
                 <div class="result-value">
                   ${formatDateDMY(effectiveStart)} 
                   <i class="fas fa-long-arrow-alt-right" style="margin: 0 8px; opacity: 0.4;"></i> 
@@ -547,7 +553,7 @@ function AppContent() {
           </div>
         `,
         icon: 'success',
-        confirmButtonText: 'Explore Insights',
+        confirmButtonText: t('explore_insights_btn'),
         buttonsStyling: false,
         customClass: {
           popup: 'premium-swal-popup',
@@ -564,8 +570,9 @@ function AppContent() {
       setSmartLoader(prev => ({ ...prev, visible: false })); // Stop loader on error
       Swal.fire({
         icon: 'error',
-        title: 'Fetch Failed',
-        text: error.message || 'Could not fetch data. Please try again.',
+        title: t('fetch_failed_title'),
+        text: error.message || t('fetch_failed_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
     } finally {
@@ -635,8 +642,9 @@ function AppContent() {
     if (!drawnAOI) {
       Swal.fire({
         icon: 'info',
-        title: 'Draw Area First',
-        text: 'Please draw an area on the map before selecting a layer.',
+        title: t('draw_area_first_title'),
+        text: t('draw_area_first_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -645,8 +653,9 @@ function AppContent() {
     if (!startDate || !endDate) {
       Swal.fire({
         icon: 'info',
-        title: 'Select Dates First',
-        text: 'Please select dates and fetch data first.',
+        title: t('select_dates_first_title'),
+        text: t('select_dates_first_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -666,9 +675,9 @@ function AppContent() {
       // Show confirmation toast
       Swal.fire({
         icon: 'success',
-        title: 'Weather Insights Ready',
-        text: 'The weather metrics have been updated in the analytics panel.',
-        confirmButtonText: 'Great!',
+        title: t('weather_ready_title'),
+        text: t('weather_ready_msg'),
+        confirmButtonText: t('great_btn'),
         buttonsStyling: false,
         customClass: {
           popup: 'premium-swal-popup',
@@ -692,9 +701,9 @@ function AppContent() {
 
       Swal.fire({
         icon: 'success',
-        title: 'IoT Sensor Station Connected',
-        text: 'The live ThingSpeak data stream has been loaded inside the analytics panel.',
-        confirmButtonText: 'View Dashboard',
+        title: t('iot_connected_title'),
+        text: t('iot_connected_msg'),
+        confirmButtonText: t('view_dashboard_btn'),
         buttonsStyling: false,
         customClass: {
           popup: 'premium-swal-popup',
@@ -713,7 +722,7 @@ function AppContent() {
     setSmartLoader({
       visible: true,
       title: `Loading ${layer === 'pca' ? 'Crop Health' : getLayerDisplayName(layer)}...`,
-      messages: LAYER_MESSAGES
+      messages: getLayerMessages()
     });
     setLoadingState('isFetchingLayer', true);
 
@@ -811,14 +820,16 @@ function AppContent() {
       if ((layer === 'lst' || layer === 'cwsi') && error.message && error.message.includes('No Landsat imagery found')) {
         Swal.fire({
           icon: 'info',
-          title: 'Data Not Available',
+          title: t('no_data_avail_title'),
+          confirmButtonText: t('ok_btn'),
           confirmButtonColor: 'var(--krishi-green)',
         });
       } else {
         Swal.fire({
           icon: 'error',
-          title: 'Layer Load Failed',
-          text: error.message || 'Could not load the layer.',
+          title: t('layer_load_failed_title'),
+          text: error.message || t('layer_load_failed_msg'),
+          confirmButtonText: t('ok_btn'),
           confirmButtonColor: 'var(--krishi-green)',
         });
       }
@@ -852,8 +863,8 @@ function AppContent() {
     }
     Swal.fire({
       icon: 'success',
-      title: 'Workspace Reset',
-      text: 'All active layers and field data have been cleared.',
+      title: t('workspace_reset_title'),
+      text: t('workspace_reset_msg'),
       timer: 2000,
       showConfirmButton: false,
       customClass: {
@@ -872,8 +883,9 @@ function AppContent() {
         if (file.name.endsWith('.kml')) {
           Swal.fire({
             icon: 'info',
-            title: 'KML Support',
-            text: 'KML file support coming soon. Please use GeoJSON format.',
+            title: t('kml_support_title'),
+            text: t('kml_support_msg'),
+            confirmButtonText: t('ok_btn'),
             confirmButtonColor: 'var(--krishi-green)',
           });
           return;
@@ -894,8 +906,8 @@ function AppContent() {
         onSuccess({ name: file.name });
         Swal.fire({
           icon: 'success',
-          title: 'File Uploaded',
-          text: `${file.name} has been loaded.`,
+          title: t('file_uploaded_title'),
+          text: `${file.name} ${t('file_loaded_suffix')}`,
           confirmButtonColor: 'var(--krishi-green)',
           timer: 2000,
           showConfirmButton: false,
@@ -903,8 +915,9 @@ function AppContent() {
       } catch (error) {
         Swal.fire({
           icon: 'error',
-          title: 'Invalid File',
-          text: 'Could not parse the file. Please ensure it is valid GeoJSON.',
+          title: t('invalid_file_title'),
+          text: t('invalid_file_msg'),
+          confirmButtonText: t('ok_btn'),
           confirmButtonColor: 'var(--krishi-green)',
         });
       }
@@ -912,8 +925,9 @@ function AppContent() {
     reader.onerror = () => {
       Swal.fire({
         icon: 'error',
-        title: 'Read Error',
-        text: 'Could not read the file.',
+        title: t('read_error_title'),
+        text: t('read_error_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
     };
@@ -925,8 +939,9 @@ function AppContent() {
     if (!drawnAOI) {
       Swal.fire({
         icon: 'warning',
-        title: 'No Area Selected',
-        text: 'Please draw a polygon or rectangle on the map first.',
+        title: t('no_area_selected_title'),
+        text: t('no_area_selected_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -934,8 +949,9 @@ function AppContent() {
     if (!startDate || !endDate) {
       Swal.fire({
         icon: 'warning',
-        title: 'Select Dates',
-        text: 'Please select start and end dates.',
+        title: t('select_dates_title'),
+        text: t('select_dates_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -944,8 +960,8 @@ function AppContent() {
     // const notifId = notify('Generating Irrigation Calendar...', 'info', null);
     setSmartLoader({
       visible: true,
-      title: 'Generating Calendar...',
-      messages: IRRIGATION_MESSAGES
+      title: t('generating_calendar_title'),
+      messages: getIrrigationMessages()
     });
 
     try {
@@ -961,8 +977,9 @@ function AppContent() {
     } catch (error) {
       Swal.fire({
         icon: 'error',
-        title: 'Generation Failed',
-        text: error.message || 'Could not generate irrigation calendar.',
+        title: t('generation_failed_title'),
+        text: error.message || t('calendar_failed_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
     } finally {
@@ -981,7 +998,7 @@ function AppContent() {
   const calculateMetrics = (data) => {
     if (!data || data.length === 0) return {};
     const metrics = {};
-    const keys = ['ndvi', 'savi', 'evi', 'lai', 'kc', 'cwr_mm', 'lst_c', 'etc_mm', 'soilmoisture_mm', 'deltas_mm'];
+    const keys = ['ndvi', 'savi', 'evi', 'lai', 'kc', 'pca', 'cwsi', 'cwr_mm', 'lst_c', 'etc_mm', 'soilmoisture_mm', 'deltas_mm'];
     keys.forEach(key => {
       const values = data.map(d => d[key]).filter(v => v !== null && !isNaN(v));
       if (values.length > 0) {
@@ -1012,8 +1029,9 @@ function AppContent() {
     if (!drawnAOI) {
       Swal.fire({
         icon: 'warning',
-        title: 'No Data',
-        text: 'Please draw an area and fetch data first.',
+        title: t('no_data_title'),
+        text: t('no_data_fetch_first_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -1021,8 +1039,8 @@ function AppContent() {
     if (!chartData || chartData.length === 0) {
       Swal.fire({
         icon: 'warning',
-        title: 'No Data',
-        text: 'Please fetch data first before generating a report.',
+        title: t('no_data_title'),
+        text: t('no_data_report_msg'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;
@@ -1030,31 +1048,31 @@ function AppContent() {
 
     // Step 1: Prompt user for Report Type (Report-2 vs Detailed)
     const { value: reportChoice } = await Swal.fire({
-      title: 'Select Report Format',
+      title: t('select_report_format'),
       html: `
         <div style="text-align: left; padding: 4px;">
-          <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Choose which report type to generate for your field:</p>
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">${t('select_report_subtitle')}</p>
           <label style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; cursor: pointer; padding: 10px; border: 1.5px solid #22c55e; border-radius: 8px; background: #f0fdf4;">
             <input type="radio" name="swal_report_choice" value="short" checked style="margin-top: 3px;" />
             <div>
-              <strong style="color: #15803d; font-size: 14px;">Quick AI Advisory Report (2–3 Pages)</strong>
-              <div style="font-size: 12px; color: #475569;">Executive farmer-friendly report with field map, satellite insights, crop lifecycle alignment, and precision advisory plan.</div>
+              <strong style="color: #15803d; font-size: 14px;">${t('quick_report_title')}</strong>
+              <div style="font-size: 12px; color: #475569;">${t('quick_report_desc')}</div>
             </div>
           </label>
           <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #f8fafc;">
             <input type="radio" name="swal_report_choice" value="detailed" style="margin-top: 3px;" />
             <div>
-              <strong style="color: #334155; font-size: 14px;">Comprehensive Technical Dossier</strong>
-              <div style="font-size: 12px; color: #475569;">Complete multi-page scientific report with full multi-spectral band charts and deep layer breakdowns.</div>
+              <strong style="color: #334155; font-size: 14px;">${t('detailed_report_title')}</strong>
+              <div style="font-size: 12px; color: #475569;">${t('detailed_report_desc')}</div>
             </div>
           </label>
         </div>
       `,
       focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: 'Generate Report',
+      confirmButtonText: t('generate_report'),
       confirmButtonColor: 'var(--krishi-green)',
-      cancelButtonText: 'Cancel',
+      cancelButtonText: t('cancel_btn'),
       preConfirm: () => {
         const sel = document.querySelector('input[name="swal_report_choice"]:checked');
         return sel ? sel.value : 'short';
@@ -1069,8 +1087,8 @@ function AppContent() {
     // const notifId = notify('Generating PDF Report...', 'info', null);
     setSmartLoader({
       visible: true,
-      title: reportChoice === 'short' ? 'Generating AI Advisory Report...' : 'Generating Full Report...',
-      messages: REPORT_MESSAGES
+      title: reportChoice === 'short' ? t('generating_short_report') : t('generating_full_report'),
+      messages: getReportMessages()
     });
 
     try {
@@ -1105,13 +1123,14 @@ function AppContent() {
         village: activeField?.village || '',
         district: activeField?.district || '',
         area_ha: activeField?.areaHectares ? parseFloat(activeField.areaHectares) : (activeField?.area_hectares ? parseFloat(activeField.area_hectares) : 0),
-        location: activeField?.village && activeField?.district
-          ? `${activeField.village}, ${activeField.district}`
-          : (activeField?.district || activeField?.village || ''),
+        location: [activeField?.village, activeField?.district]
+          .filter(v => v && !/^n\/?a$/i.test(String(v).trim()))
+          .join(', '),
         field_info: activeField || null,
         backend_url: BASE_URL,
         report_version: reportChoice === 'short' ? 'report-2' : 'legacy',
         include_technical_page: true,
+        selected_zonal_layers: (selectedLayer && selectedLayer.startsWith('vra_')) ? [selectedLayer] : [],
       };
       const blob = await generateReport(reportPayload);
       const url = window.URL.createObjectURL(blob);
@@ -1128,8 +1147,9 @@ function AppContent() {
     } catch (error) {
       Swal.fire({
         icon: 'error',
-        title: 'Report Generation Failed',
-        text: error.message || 'Could not generate the PDF report.',
+        title: t('report_failed_title'),
+        text: error.message || t('report_failed_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
     } finally {
@@ -1137,7 +1157,7 @@ function AppContent() {
       setSmartLoader(prev => ({ ...prev, visible: false }));
       setLoadingState('isGeneratingReport', false);
     }
-  }, [drawnAOI, startDate, endDate, chartData, irrigationCalendar, setLoadingState, notify, removeNotification, setIrrigationCalendar, language, activeField]);
+  }, [drawnAOI, startDate, endDate, chartData, irrigationCalendar, setLoadingState, notify, removeNotification, setIrrigationCalendar, language, activeField, selectedLayer]);
 
   // Getter for Sidebar
   const getCurrentLayerInfo = useCallback(() => {
@@ -1162,8 +1182,9 @@ function AppContent() {
     if (!drawnAOI) {
       Swal.fire({
         icon: 'warning',
-        title: 'Missing AOI',
-        text: 'Please draw an area on the map first.',
+        title: t('missing_aoi_title'),
+        text: t('draw_area_map_first_msg'),
+        confirmButtonText: t('ok_btn'),
         confirmButtonColor: 'var(--krishi-green)',
       });
       return;

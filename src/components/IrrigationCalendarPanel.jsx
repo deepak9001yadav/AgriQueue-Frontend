@@ -150,7 +150,7 @@ function IrrigationCalendarPanel({ onClose }) {
                         background: isDarkMode ? '#1e2021' : '#f8fafc',
                     }}>
                         <h4 style={{ margin: '0 0 12px 0', fontSize: '13px', fontWeight: 600 }}>
-                            Summary Statistics
+                            {t('irr_summary_stats')}
                         </h4>
                         <div style={{
                             display: 'grid',

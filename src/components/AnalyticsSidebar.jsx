@@ -731,9 +731,9 @@ function AnalyticsSidebar() {
 
         return (
             <div style={{ padding: '10px', height: '100%', overflowY: 'auto' }}>
-                <h3 style={{ marginBottom: '15px', color: isDarkMode ? '#e8e6e3' : '#333' }}>VRA Zone Analysis</h3>
+                <h3 style={{ marginBottom: '15px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{t('vra_zone_analysis')}</h3>
                 <div style={{ marginBottom: '20px' }}>
-                    <label style={{ fontSize: '13px', marginRight: '10px', color: isDarkMode ? '#e8e6e3' : '#333' }}>Number of Zones:</label>
+                    <label style={{ fontSize: '13px', marginRight: '10px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{t('num_zones')}</label>
                     <select 
                         value={vraZones} 
                         onChange={(e) => setVraZones(parseInt(e.target.value))}
@@ -742,7 +742,7 @@ function AnalyticsSidebar() {
                         {[2,3,4,5,6,7].map(n => <option key={n} value={n}>{n} Zones</option>)}
                     </select>
                     <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
-                        Changing zones will regenerate the map.
+                        {t('zones_regen_hint')}
                     </div>
                 </div>
                 
@@ -1035,7 +1035,7 @@ function AnalyticsSidebar() {
                                 textAlign: 'center',
                                 padding: '20px',
                             }}>
-                                <p>Select &quot;Crop Health&quot; (NDVI) layer to view statistics</p>
+                                <p>{t('select_ndvi_stats')}</p>
                             </div>
                         </div>
                     </div>
