@@ -380,7 +380,7 @@ function AnalyticsSidebar() {
                     fontWeight: 600,
                     fontSize: '14px'
                 }}>
-                    Data Report
+                    {t('data_analytics')}
                 </div>
 
                 <div className="report-card" style={{
@@ -396,7 +396,7 @@ function AnalyticsSidebar() {
                         marginBottom: '12px',
                         fontWeight: 600
                     }}>
-                        Average {label}
+                        {t('opt_average')} {label}
                     </h3>
 
                     {/* Gauge Chart */}
@@ -423,25 +423,25 @@ function AnalyticsSidebar() {
                         marginBottom: '12px',
                         color: isDarkMode ? '#e8e6e3' : '#333'
                     }}>
-                        Average: {mean.toFixed(2)}
+                        {t('opt_average')}: {mean.toFixed(2)}
                     </div>
 
                     {/* Additional Stats Grid */}
                     <div className="analytics-stats-grid">
                         <div style={{ padding: '10px', background: isDarkMode ? '#2c2f32' : '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Min</div>
+                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{t('opt_min')}</div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{genericStats.min?.toFixed(2)}</div>
                         </div>
                         <div style={{ padding: '10px', background: isDarkMode ? '#2c2f32' : '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Max</div>
+                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{t('opt_max')}</div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{genericStats.max?.toFixed(2)}</div>
                         </div>
                         <div style={{ padding: '10px', background: isDarkMode ? '#2c2f32' : '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Median</div>
+                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{t('opt_median_label')}</div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{genericStats.median?.toFixed(2)}</div>
                         </div>
                         <div style={{ padding: '10px', background: isDarkMode ? '#2c2f32' : '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>Range</div>
+                            <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{t('opt_range')}</div>
                             <div style={{ fontWeight: 'bold', fontSize: '14px', color: isDarkMode ? '#e8e6e3' : '#333' }}>{(genericStats.max - genericStats.min)?.toFixed(2)}</div>
                         </div>
                     </div>
@@ -899,23 +899,23 @@ function AnalyticsSidebar() {
 
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
-                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Minimum</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{t('opt_min')}</div>
                                         <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>{min !== null ? `${min.toFixed(3)}${unit}` : '--'}</div>
                                     </div>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
-                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Maximum</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{t('opt_max')}</div>
                                         <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>{max !== null ? `${max.toFixed(3)}${unit}` : '--'}</div>
                                     </div>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
-                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Median</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{t('opt_median_label')}</div>
                                         <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>{median !== null ? `${median.toFixed(3)}${unit}` : '--'}</div>
                                     </div>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
-                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Range</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{t('opt_range')}</div>
                                         <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>{range !== null ? `${range.toFixed(3)}${unit}` : '--'}</div>
                                     </div>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>
-                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Std Dev</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{t('opt_stddev')}</div>
                                         <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>{std !== null ? std.toFixed(3) : '--'}</div>
                                     </div>
                                     <div style={{ background: 'rgba(255,255,255,0.01)', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)', textAlign: 'center' }}>

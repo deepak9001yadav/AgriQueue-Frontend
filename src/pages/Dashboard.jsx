@@ -886,15 +886,52 @@ function Dashboard() {
                     </nav>
                 </div>
                 <div className="nav-right">
-                    <button
-                        type="button"
-                        onClick={toggleLanguage}
-                        className="theme-toggle"
-                        title={t('language_label')}
-                        style={{ width: 'auto', padding: '0 12px', fontSize: '13px', fontWeight: 600 }}
+                    <div
+                        role="tablist"
+                        aria-label="Language switch"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            background: isDarkMode ? '#2c2f32' : '#f1f5f9',
+                            borderRadius: '999px',
+                            padding: '3px',
+                            gap: '2px',
+                            border: '1px solid var(--border-color)'
+                        }}
                     >
-                        {lang === 'hi' ? 'English' : 'हिंदी'}
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() => { if (lang !== 'hi') toggleLanguage(); }}
+                            style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '5px 12px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                background: lang === 'hi' ? 'var(--primary-green, #2f7a2f)' : 'transparent',
+                                color: lang === 'hi' ? '#fff' : 'var(--text-secondary)'
+                            }}
+                        >
+                            हिंदी
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => { if (lang !== 'en') toggleLanguage(); }}
+                            style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '5px 10px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                background: lang === 'en' ? 'var(--primary-green, #2f7a2f)' : 'transparent',
+                                color: lang === 'en' ? '#fff' : 'var(--text-secondary)'
+                            }}
+                        >
+                            English
+                        </button>
+                    </div>
 
                     <button className="theme-toggle" onClick={toggleDarkMode}>
                         <i className={`fas ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i>
@@ -947,7 +984,7 @@ function Dashboard() {
                                 <i className="fas fa-plus"></i>
                             </div>
                             <div className="create-field-text">
-                                Draw a new AOI
+                                {t('db_draw_aoi')}
                                 <i className="fas fa-arrow-right" style={{ marginLeft: '8px', fontSize: '14px' }}></i>
                             </div>
                         </div>
@@ -957,18 +994,18 @@ function Dashboard() {
                     <div className="card upload-field-card">
                         <div className="card-header">
                             <i className="fas fa-upload card-icon"></i>
-                            <span className="card-title">Upload Field (Geo/KML)</span>
+                            <span className="card-title">{t('db_upload_field')}</span>
                         </div>
                         <div className="card-body upload-field-body">
                             <div className="card-body upload-field-body">
                                 {pendingFieldData ? (
                                     <div style={{ width: '100%', padding: '0 16px' }}>
-                                        <h4 style={{ marginBottom: 12, fontSize: 14 }}>Enter Field Name</h4>
+                                        <h4 style={{ marginBottom: 12, fontSize: 14 }}>{t('db_enter_field_name')}</h4>
                                         <input
                                             type="text"
                                             value={fieldNameInput}
                                             onChange={(e) => setFieldNameInput(e.target.value)}
-                                            placeholder="Field Name"
+                                            placeholder={t('db_field_name_ph')}
                                             style={{
                                                 width: '100%',
                                                 padding: '8px 12px',
@@ -986,13 +1023,13 @@ function Dashboard() {
                                                 className="btn btn-save"
                                                 onClick={handleSaveField}
                                             >
-                                                Save
+                                                {t('save_btn')}
                                             </button>
                                             <button
                                                 className="btn btn-cancel"
                                                 onClick={handleCancelUpload}
                                             >
-                                                Cancel
+                                                {t('cancel_btn')}
                                             </button>
                                         </div>
                                     </div>
@@ -1007,8 +1044,8 @@ function Dashboard() {
                                         />
                                         <label htmlFor="file-upload" className="upload-label">
                                             <i className="fas fa-file-upload upload-icon"></i>
-                                            <div className="upload-title">Upload from File</div>
-                                            <div className="upload-subtitle">Click to select GeoJSON or KML file</div>
+                                            <div className="upload-title">{t('db_upload_file_title')}</div>
+                                            <div className="upload-subtitle">{t('db_upload_file_sub')}</div>
                                         </label>
                                     </>
                                 )}
@@ -1033,16 +1070,16 @@ function Dashboard() {
                         <div className="card-header">
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
 
-                                <span className="card-title">Irrigation Calendar</span>
+                                <span className="card-title">{t('irrigation_calendar')}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <span className={`badge ${irrigationData?.calendar?.length > 0 ? 'badge-success' : 'badge-default'}`}>
-                                    {loading.irrigation ? 'Loading...' : irrigationData?.calendar?.length > 0 ? 'Recent Activity' : 'No Data'}
+                                    {loading.irrigation ? t('loading') : irrigationData?.calendar?.length > 0 ? t('db_recent_activity') : t('db_no_data')}
                                 </span>
                                 <button
                                     className="card-fullscreen-btn"
                                     onClick={() => setIrrigationModalOpen(true)}
-                                    title="View Fullscreen"
+                                    title={t('expand_btn')}
                                 >
                                     <i className="fas fa-expand"></i>
                                 </button>
@@ -1052,7 +1089,7 @@ function Dashboard() {
                             {loading.irrigation ? (
                                 <div className="loading-state">
                                     <i className="fas fa-circle-notch fa-spin"></i>
-                                    <p>Fetching Recent Data...</p>
+                                    <p>{t('db_fetching_recent')}</p>
                                 </div>
                             ) : irrigationData?.calendar?.length > 0 ? (
                                 <div className="irrigation-card-content">
@@ -1060,11 +1097,11 @@ function Dashboard() {
                                     <div className="irrigation-quick-stats">
                                         <div className="quick-stat">
                                             <span className="quick-stat-value">{irrigationData.summary?.irrigation_events || 0}</span>
-                                            <span className="quick-stat-label">Events</span>
+                                            <span className="quick-stat-label">{t('db_events')}</span>
                                         </div>
                                         <div className="quick-stat">
                                             <span className="quick-stat-value">{irrigationData.summary?.total_water_mm?.toFixed(0) || 0}</span>
-                                            <span className="quick-stat-label">mm Total</span>
+                                            <span className="quick-stat-label">{t('db_mm_total')}</span>
                                         </div>
                                         <div className="quick-stat">
                                             <span className="quick-stat-value">
@@ -1075,7 +1112,7 @@ function Dashboard() {
                                                     return original > 0 ? ((saved / original) * 100).toFixed(0) : 0;
                                                 })()}%
                                             </span>
-                                            <span className="quick-stat-label">Saved</span>
+                                            <span className="quick-stat-label">{t('db_saved')}</span>
                                         </div>
                                     </div>
 
@@ -1092,6 +1129,12 @@ function Dashboard() {
                                                     'MEDIUM': '#fbc02d',
                                                     'LOW': '#388e3c'
                                                 };
+                                                const priorityKey = {
+                                                    'URGENT': 'prio_urgent',
+                                                    'HIGH': 'prio_high',
+                                                    'MEDIUM': 'prio_medium',
+                                                    'LOW': 'prio_low'
+                                                }[event.priority];
                                                 const color = priorityColors[event.priority] || '#999';
 
                                                 return (
@@ -1101,7 +1144,7 @@ function Dashboard() {
                                                         </div>
                                                         <div className="event-amount">{event.final_irrigation_mm?.toFixed(1)} mm</div>
                                                         <span className="event-priority" style={{ background: color }}>
-                                                            {event.priority}
+                                                            {priorityKey ? t(priorityKey) : event.priority}
                                                         </span>
                                                     </div>
                                                 );
@@ -1111,8 +1154,8 @@ function Dashboard() {
                             ) : (
                                 <div className="empty-state">
                                     <i className="fas fa-tint"></i>
-                                    <div className="empty-title">No Irrigation Data</div>
-                                    <div className="empty-text">Generate calendar in Field Analysis</div>
+                                    <div className="empty-title">{t('db_no_irr_data')}</div>
+                                    <div className="empty-text">{t('db_no_irr_sub')}</div>
                                 </div>
                             )}
                         </div>
@@ -1124,16 +1167,16 @@ function Dashboard() {
                         <div className="card-header">
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                                 <i className="fas fa-chart-line card-icon"></i>
-                                <span className="card-title">Crop Health</span>
+                                <span className="card-title">{t('lbl_crop_health')}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <span className={`badge ${cropHealthData?.data?.length ? 'badge-success' : 'badge-default'}`}>
-                                    {loading.cropHealth ? 'Loading...' : cropHealthData?.data?.length ? 'Recent Activity' : 'No Data'}
+                                    {loading.cropHealth ? t('loading') : cropHealthData?.data?.length ? t('db_recent_activity') : t('db_no_data')}
                                 </span>
                                 <button
                                     className="card-fullscreen-btn"
                                     onClick={() => setCropHealthModalOpen(true)}
-                                    title="View Fullscreen"
+                                    title={t('expand_btn')}
                                 >
                                     <i className="fas fa-expand"></i>
                                 </button>
@@ -1143,13 +1186,13 @@ function Dashboard() {
                             {loading.cropHealth ? (
                                 <div className="loading-state">
                                     <i className="fas fa-circle-notch fa-spin"></i>
-                                    <p>Loading Crop Health...</p>
+                                    <p>{t('db_loading_crop_health')}</p>
                                 </div>
                             ) : cropHealthData?.data?.length > 0 ? (
                                 <div className="crop-health-content">
                                     <div style={{ marginBottom: 12 }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                                            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>Crop Health Trend</span>
+                                            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>{t('crop_health_trend')}</span>
                                             <span style={{ fontSize: 13, fontWeight: 700, color: '#9c27b0' }}>
                                                 {(() => {
                                                     const validNdviPoints = cropHealthData.data.filter(d => d.ndvi !== null && d.ndvi !== undefined);
@@ -1166,21 +1209,21 @@ function Dashboard() {
                                     <div className="crop-stats">
                                         <div>
                                             <div className="stat-value">{cropHealthData.data.length}</div>
-                                            <div className="stat-label">Data Points</div>
+                                            <div className="stat-label">{t('db_data_points')}</div>
                                         </div>
                                         <div>
                                             <div className="stat-value">
                                                 {formatDateDMY(cropHealthData.startDate)}
                                             </div>
-                                            <div className="stat-label">Start Date</div>
+                                            <div className="stat-label">{t('db_start_date')}</div>
                                         </div>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="empty-state">
                                     <i className="fas fa-leaf"></i>
-                                    <div className="empty-title">No Crop Data</div>
-                                    <div className="empty-text">Generate crop health analysis in Fields.</div>
+                                    <div className="empty-title">{t('db_no_crop_data')}</div>
+                                    <div className="empty-text">{t('db_no_crop_sub')}</div>
                                 </div>
                             )}
                         </div>
@@ -1192,7 +1235,7 @@ function Dashboard() {
                     <div className="card">
                         <div className="card-header">
                             <i className="fas fa-seedling card-icon"></i>
-                            <span className="card-title">Crops</span>
+                            <span className="card-title">{t('db_crops_title')}</span>
                             <span
                                 className="crop-header-right"
                                 title={dbAreaSummary ? 'Sourced from database' : 'Computed from loaded fields'}
@@ -1217,7 +1260,7 @@ function Dashboard() {
                                 {dbAreaSummary ? dbAreaSummary.fieldCount : fields.length}
                             </div>
                             <div className="crop-data-label">
-                                {(dbAreaSummary ? dbAreaSummary.fieldCount : fields.length) === 0 ? 'No Fields' : 'Fields'}
+                                {(dbAreaSummary ? dbAreaSummary.fieldCount : fields.length) === 0 ? t('db_no_fields') : t('db_fields_lbl')}
                             </div>
 
                             {/* DB area breakdown */}
@@ -1237,14 +1280,14 @@ function Dashboard() {
                                         <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--primary-green)' }}>
                                             {dbAreaSummary.totalAcres.toFixed(2)}
                                         </div>
-                                        <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 500 }}>Acres</div>
+                                        <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 500 }}>{t('db_acres')}</div>
                                     </div>
                                     <div style={{ width: 1, height: 28, background: 'var(--border-color)' }} />
                                     <div style={{ textAlign: 'center' }}>
                                         <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--primary-green)' }}>
                                             {dbAreaSummary.totalHectares.toFixed(2)}
                                         </div>
-                                        <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 500 }}>Hectares</div>
+                                        <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontWeight: 500 }}>{t('db_hectares')}</div>
                                     </div>
                                     <div style={{ fontSize: 9, color: 'var(--text-secondary)', opacity: 0.7, display: 'flex', alignItems: 'center', gap: 3 }}>
                                         {/* <i className="fas fa-database"></i> DB */}
@@ -1259,34 +1302,34 @@ function Dashboard() {
                     <div className="card" onClick={() => activeIoTData && navigate(`/app?field_id=${activeIoTData.fieldId}&tab=iot`)} style={{ cursor: activeIoTData ? 'pointer' : 'default' }}>
                         <div className="card-header">
                             <i className="fas fa-user-check card-icon"></i>
-                            <span className="card-title">Recommendations</span>
+                            <span className="card-title">{t('db_recommendations')}</span>
                         </div>
                         <div className="card-body">
                             {activeIoTData && activeIoTData.metrics ? (
                                 <div style={{ padding: '8px 4px' }}>
                                     <div style={{ fontWeight: 700, color: '#00c853', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                                        <i className="fa-solid fa-brain"></i> AI Advisory ({activeIoTData.fieldName})
+                                        <i className="fa-solid fa-brain"></i> {lang === 'hi' ? `स्मार्ट सलाह (${activeIoTData.fieldName})` : `AI Advisory (${activeIoTData.fieldName})`}
                                     </div>
                                     <p style={{ fontSize: '12px', color: '#475569', lineHeight: '1.5', margin: 0 }}>
                                         {activeIoTData.metrics.soil_moisture < 40 ? (
-                                            <strong>⚠️ Mild Hydration Deficit detected:</strong>
+                                            <strong>{lang === 'hi' ? '⚠️ पानी की कमी दिख रही है:' : '⚠️ Mild Hydration Deficit detected:'}</strong>
                                         ) : (
-                                            <strong>🟢 Climate optimal range:</strong>
+                                            <strong>{lang === 'hi' ? '🟢 मौसम और नमी ठीक है:' : '🟢 Climate optimal range:'}</strong>
                                         )}
                                         {activeIoTData.metrics.soil_moisture < 20 ? (
-                                            " Mitti me nami extremely critical low hai. Please run your drip irrigation system immediately!"
+                                            lang === 'hi' ? ' मिट्टी में नमी बहुत कम है। कृपया तुरंत सिंचाई चलाएं!' : ' Mitti me nami extremely critical low hai. Please run your drip irrigation system immediately!'
                                         ) : activeIoTData.metrics.soil_moisture < 40 ? (
-                                            " Soil moisture limits are low. Watering recommended within 12 hours."
+                                            lang === 'hi' ? ' मिट्टी में नमी कम हो रही है। 12 घंटे के अंदर पानी दें।' : ' Soil moisture limits are low. Watering recommended within 12 hours.'
                                         ) : (
-                                            " Soil moisture is healthy. Temperature is comfortable for optimal crop growth!"
+                                            lang === 'hi' ? ' मिट्टी में नमी अच्छी है और फसल बढ़ने के लिए मौसम ठीक है!' : ' Soil moisture is healthy. Temperature is comfortable for optimal crop growth!'
                                         )}
                                     </p>
                                 </div>
                             ) : (
                                 <div className="empty-state">
                                     <i className="far fa-clipboard"></i>
-                                    <div className="empty-title">No Recommendations</div>
-                                    <div className="empty-text">Here you will see recommendations from your dealer</div>
+                                    <div className="empty-title">{t('db_no_rec')}</div>
+                                    <div className="empty-text">{t('db_no_rec_sub')}</div>
                                 </div>
                             )}
                         </div>
@@ -1296,7 +1339,7 @@ function Dashboard() {
                     <div className="card" onClick={() => activeIoTData && navigate(`/app?field_id=${activeIoTData.fieldId}&tab=iot`)} style={{ cursor: activeIoTData ? 'pointer' : 'default' }}>
                         <div className="card-header">
                             <i className="fas fa-tint card-icon"></i>
-                            <span className="card-title">Soil Moisture Status</span>
+                            <span className="card-title">{t('db_sm_status')}</span>
                         </div>
                         <div className="card-body">
                             {activeIoTData && activeIoTData.metrics ? (
@@ -1314,17 +1357,21 @@ function Dashboard() {
                                         background: activeIoTData.metrics.soil_moisture < 20 ? '#ea580c' : activeIoTData.metrics.soil_moisture < 40 ? '#eab308' : '#22c55e',
                                         color: 'white'
                                     }}>
-                                        {activeIoTData.metrics.soil_moisture < 20 ? 'Extremely Dry' : activeIoTData.metrics.soil_moisture < 40 ? 'Dry (Water Soon)' : 'Optimal Level'}
+                                        {activeIoTData.metrics.soil_moisture < 20
+                                            ? (lang === 'hi' ? 'बहुत सूखा' : 'Extremely Dry')
+                                            : activeIoTData.metrics.soil_moisture < 40
+                                                ? (lang === 'hi' ? 'सूखा (जल्दी पानी दें)' : 'Dry (Water Soon)')
+                                                : (lang === 'hi' ? 'नमी बिल्कुल ठीक है' : 'Optimal Level')}
                                     </div>
                                     <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '12px' }}>
-                                        Sensor Location: {activeIoTData.channelMetadata?.name || 'IoT Station'}
+                                        {lang === 'hi' ? 'सेंसर की जगह:' : 'Sensor Location:'} {activeIoTData.channelMetadata?.name || 'IoT Station'}
                                     </div>
                                 </div>
                             ) : (
                                 <div className="empty-state">
                                     <i className="fas fa-layer-group"></i>
-                                    <div className="empty-title">Install a Sensor</div>
-                                    <div className="empty-text">Need to install/register a sensor?</div>
+                                    <div className="empty-title">{t('db_install_sensor')}</div>
+                                    <div className="empty-text">{t('db_install_sensor_sub')}</div>
                                 </div>
                             )}
                         </div>
@@ -1363,7 +1410,7 @@ function Dashboard() {
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <i className="fas fa-wifi" style={{ color: 'var(--krishi-green, #22c55e)', fontSize: '13px' }}></i>
-                                        <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>Sensors</span>
+                                        <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>{t('db_sensors')}</span>
                                     </div>
                                     <span className="live-dot-pulsing" style={{ width: '8px', height: '8px', background: '#22c55e', borderRadius: '50%', display: 'inline-block' }}></span>
                                 </div>
@@ -1462,13 +1509,13 @@ function Dashboard() {
                             <>
                                 <div className="card-header">
                                     <i className="fas fa-wifi card-icon"></i>
-                                    <span className="card-title">Sensors</span>
+                                    <span className="card-title">{t('db_sensors')}</span>
                                 </div>
                                 <div className="card-body">
                                     <div className="empty-state">
                                         <i className="far fa-calendar-alt"></i>
-                                        <div className="empty-title">No Active Sensors</div>
-                                        <div className="empty-text">Need to install/register a sensor? Please use the KrishiZest mobile app</div>
+                                        <div className="empty-title">{t('db_no_sensors')}</div>
+                                        <div className="empty-text">{t('db_no_sensors_sub')}</div>
                                     </div>
                                 </div>
                             </>
@@ -1478,7 +1525,7 @@ function Dashboard() {
                     <div className="card">
                         <div className="card-header">
                             <i className="fas fa-virus card-icon"></i>
-                            <span className="card-title">Disease Advice</span>
+                            <span className="card-title">{t('db_disease_advice')}</span>
                         </div>
                         <div className="card-body disease-layout">
                             <div className="chart-container">
@@ -1486,24 +1533,24 @@ function Dashboard() {
                             </div>
                             <div className="disease-list">
                                 <div className="disease-item">
-                                    <span><span className="status-dot dot-red"></span>Spray now</span>
+                                    <span><span className="status-dot dot-red"></span>{t('db_spray_now')}</span>
                                     <span>0 &gt;</span>
                                 </div>
                                 <div className="disease-item">
-                                    <span><span className="status-dot dot-orange"></span>Consider action</span>
+                                    <span><span className="status-dot dot-orange"></span>{t('db_consider_action')}</span>
                                     <span>0 &gt;</span>
                                 </div>
                                 <div className="disease-item">
-                                    <span><span className="status-dot dot-green"></span>All clear</span>
+                                    <span><span className="status-dot dot-green"></span>{t('db_all_clear')}</span>
                                     <span>0 &gt;</span>
                                 </div>
                                 <div className="disease-item">
-                                    <span><span className="status-dot dot-grey"></span>No advice</span>
+                                    <span><span className="status-dot dot-grey"></span>{t('no_advice')}</span>
                                     <span>{fields.length} &gt;</span>
                                 </div>
                             </div>
                         </div>
-                        <a href="#" className="view-all-link">View all</a>
+                        <a href="#" className="view-all-link">{t('db_view_all')}</a>
                     </div>
                 </div>
             </div>

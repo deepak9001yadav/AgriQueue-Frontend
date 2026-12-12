@@ -188,8 +188,9 @@ export default function SidebarForecastTab({ aoi, chartData }) {
         if (landsatDates.length === 0) {
             Swal.fire({
                 icon: 'info',
-                title: 'No Landsat Imagery',
-                text: 'CWSI requires Landsat thermal imagery, which was not found in the selected date range. Please select a wider date range (e.g. 3 or 6 months) to capture a clear Landsat pass.',
+                title: t('forecast_no_landsat_title'),
+                text: t('forecast_no_landsat_msg'),
+                confirmButtonText: t('ok_btn'),
                 confirmButtonColor: 'var(--krishi-green)'
             });
             return;
@@ -200,22 +201,23 @@ export default function SidebarForecastTab({ aoi, chartData }) {
         const sortedAll = [...new Set(allDates)].sort().reverse();
 
         const optionsHtml = (dates, labelSuffix = '') => dates.map(d => `<option value="${d}">${d}${labelSuffix}</option>`).join('');
-        const cwsiOptions = optionsHtml(sortedLandsat, ' (Landsat - Clear Thermal)');
+        const cwsiOptions = optionsHtml(sortedLandsat, t('forecast_clear_thermal'));
         const etcOptions  = optionsHtml(sortedAll);
 
         const { value: formValues, isConfirmed } = await Swal.fire({
-            title: '🔮 Generate 8-Day Forecast',
+            title: t('forecast_modal_title'),
             html: `
                 <div style="text-align:left; font-size:14px;">
-                  <p style="margin-bottom:12px;color:#888;">Select anchor dates for each model. Landsat is required for CWSI thermal stress, Sentinel-2/any date for ETc.</p>
-                  <label style="display:block;margin-bottom:4px;font-weight:600;">CWSI Anchor Date (Landsat Only)</label>
+                  <p style="margin-bottom:12px;color:#888;">${t('forecast_modal_desc')}</p>
+                  <label style="display:block;margin-bottom:4px;font-weight:600;">${t('forecast_cwsi_anchor')}</label>
                   <select id="cwsi-date" class="swal2-select" style="width:100%;margin-bottom:12px;">${cwsiOptions}</select>
-                  <label style="display:block;margin-bottom:4px;font-weight:600;">ETc Anchor Date</label>
+                  <label style="display:block;margin-bottom:4px;font-weight:600;">${t('forecast_etc_anchor')}</label>
                   <select id="etc-date" class="swal2-select" style="width:100%;">${etcOptions}</select>
                 </div>`,
             focusConfirm: false,
             showCancelButton: true,
-            confirmButtonText: 'Run Forecast',
+            confirmButtonText: t('forecast_run_confirm'),
+            cancelButtonText: t('cancel_btn'),
             confirmButtonColor: 'var(--krishi-green)',
             preConfirm: () => ({
                 cwsiDate: document.getElementById('cwsi-date').value,
@@ -240,7 +242,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
         } catch (_) { }
 
         setPhase('running');
-        setProgress('Submitting job...');
+        setProgress(t('forecast_submitting'));
         try {
             const { job_id } = await startForecast(aoi, formValues.cwsiDate, formValues.etcDate);
             setJobId(job_id);
@@ -366,7 +368,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
                                     transition: 'all 0.2s ease'
                                 }}
                             >
-                                {v === 'cwsi' ? 'CWSI' : 'ETc'}
+                                {v === 'cwsi' ? t('lbl_water_stress') : t('lbl_evap_etc')}
                             </button>
                         ))}
                     </div>
@@ -374,7 +376,7 @@ export default function SidebarForecastTab({ aoi, chartData }) {
 
 
                     <div style={{ fontSize: '12px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 'bold' }}>
-                        Select Forecast Day
+                        {t('forecast_select_day')}
                     </div>
 
                     {/* Vertical list of dates */}

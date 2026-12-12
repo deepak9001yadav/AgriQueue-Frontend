@@ -4,6 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import './ComparisonView.css';
 import { fetchGeeTile, fetchVraMap } from '../utils/api';
 import { t } from '../utils/translations';
+import { getLayerDisplayName } from '../utils/layerConstants';
+import { layerLegendsHi } from './MapLegend';
 import { useApp } from '../context/AppContext';
 
 const LAYER_OPTIONS = [
@@ -279,7 +281,7 @@ const layerLegends = {
 };
 
 function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, endDate: globalEnd }) {
-    const { droneLayer } = useApp();
+    const { droneLayer, language } = useApp();
     const mapsRef = useRef([]);
     const containerRef = useRef(null);
     const [paneConfigs, setPaneConfigs] = useState([]);
@@ -535,19 +537,21 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
 
     return (
         <div className="comparison-view-fullscreen" ref={containerRef}>
-            <button className="close-comparison-btn" onClick={onClose} title="Exit Comparison Mode">
+            <button className="close-comparison-btn" onClick={onClose} title={language === 'hi' ? 'तुलना बंद करें' : 'Exit Comparison Mode'}>
                 <i className="fa-solid fa-times"></i>
             </button>
 
             {isLoading && (
                 <div className="comparison-loading">
                     <i className="fa-solid fa-spinner fa-spin"></i>
-                    <p>Loading comparison maps...</p>
+                    <p>{language === 'hi' ? 'तुलना के नक्शे खुल रहे हैं...' : 'Loading comparison maps...'}</p>
                 </div>
             )}
 
             <div className={`comparison-grid ${getGridClass()}`}>
-                {paneConfigs.map((config, index) => (
+                {paneConfigs.map((config, index) => {
+                    const activeLegend = (language === 'hi' && layerLegendsHi[config.type]) ? layerLegendsHi[config.type] : layerLegends[config.type];
+                    return (
                     <div key={index} className="comparison-pane">
                         <div id={`comp-map-${index}`} className="comparison-map-container"></div>
 
@@ -555,8 +559,11 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
                             <div className="pane-loader-overlay">
                                 <div className="pane-loader-content">
                                     <i className="fa-solid fa-circle-notch fa-spin"></i>
-                                    <span>Fetching {LAYER_OPTIONS.find(o => o.value === config.type)?.label || 'Layer'} Data...</span>
-                                    <div className="loader-subtext">Estimated time: 3-5 seconds</div>
+                                    <span>{language === 'hi'
+                                        ? `${getLayerDisplayName(config.type)} की जानकारी आ रही है...`
+                                        : `Fetching ${LAYER_OPTIONS.find(o => o.value === config.type)?.label || 'Layer'} Data...`}
+                                    </span>
+                                    <div className="loader-subtext">{language === 'hi' ? 'लगभग 3-5 सेकंड लगेंगे' : 'Estimated time: 3-5 seconds'}</div>
                                 </div>
                             </div>
                         )}
@@ -564,7 +571,7 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
                         {/* Interactive Control Panel */}
                         <div className="comparison-panel-overlay">
                             <div className="comparison-panel-header" style={{ marginBottom: '10px' }}>
-                                <h4>Layer {index + 1}</h4>
+                                <h4>{language === 'hi' ? `नक्शा ${index + 1}` : `Layer ${index + 1}`}</h4>
                             </div>
 
                             <div className="comp-controls" style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
@@ -588,7 +595,7 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
                                 >
                                     {LAYER_OPTIONS.map(opt => (
                                         <option key={opt.value} value={opt.value} style={{ background: '#222' }}>
-                                            {opt.label}
+                                            {language === 'hi' ? getLayerDisplayName(opt.value) : opt.label}
                                         </option>
                                     ))}
                                 </select>
@@ -597,7 +604,7 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
 
                                 {/* Opacity Slider */}
                                 <div className="opacity-slider-container">
-                                    <label style={{ minWidth: '50px' }}>Op: {config.opacity}%</label>
+                                    <label style={{ minWidth: '50px' }}>{language === 'hi' ? `हल्का/गाढ़ा: ${config.opacity}%` : `Op: ${config.opacity}%`}</label>
                                     <input
                                         type="range"
                                         min="0"
@@ -608,24 +615,24 @@ function ComparisonView({ layers, onClose, drawnAOI, startDate: globalStart, end
                                 </div>
 
                                 {/* Legend Bar */}
-                                {layerLegends[config.type] && layerLegends[config.type].items && (
+                                {activeLegend && activeLegend.items && (
                                     <div className="legend-bar-container">
                                         <div
                                             className="legend-bar"
                                             style={{
-                                                background: `linear-gradient(to right, ${[...layerLegends[config.type].items].reverse().map(i => i.color).join(', ')})`
+                                                background: `linear-gradient(to right, ${[...activeLegend.items].reverse().map(i => i.color).join(', ')})`
                                             }}
                                         ></div>
                                         <div className="legend-labels">
-                                            <span>{layerLegends[config.type].items[layerLegends[config.type].items.length - 1].label}</span>
-                                            <span>{layerLegends[config.type].items[0].label}</span>
+                                            <span>{activeLegend.items[activeLegend.items.length - 1].label}</span>
+                                            <span>{activeLegend.items[0].label}</span>
                                         </div>
                                     </div>
                                 )}
                             </div>
                         </div>
                     </div>
-                ))}
+                );})}
             </div>
         </div>
     );

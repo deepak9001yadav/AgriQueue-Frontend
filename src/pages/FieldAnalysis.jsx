@@ -268,8 +268,8 @@ function AppContent() {
       let loadingSwal = null;
       if (!foundInCache) {
         loadingSwal = Swal.fire({
-          title: 'Loading Field...',
-          html: 'Please wait while we fetch the field data.',
+          title: t('loading_field_title'),
+          html: t('loading_field_msg'),
           allowOutsideClick: false,
           didOpen: () => {
             Swal.showLoading();
@@ -719,9 +719,10 @@ function AppContent() {
 
 
     // START SMART LOADER
+    const layerLabel = layer === 'pca' && language !== 'hi' ? 'Crop Health' : getLayerDisplayName(layer);
     setSmartLoader({
       visible: true,
-      title: `Loading ${layer === 'pca' ? 'Crop Health' : getLayerDisplayName(layer)}...`,
+      title: `${t('loading_layer_prefix')}${layerLabel}${t('loading_layer_suffix')}`,
       messages: getLayerMessages()
     });
     setLoadingState('isFetchingLayer', true);

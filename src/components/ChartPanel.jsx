@@ -386,7 +386,7 @@ function ChartPanel({ mode = 'overlay' }) {
                         title="Maximize Chart"
                     >
                         <i className="fa-solid fa-expand"></i>
-                        <span>Expand</span>
+                        <span>{t('expand_btn')}</span>
                     </button>
                 </div>
 
@@ -471,15 +471,15 @@ function ChartPanel({ mode = 'overlay' }) {
                                         fontWeight: '500'
                                     }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span style={{ color: 'var(--text-secondary)' }}>Min:</span>
+                                            <span style={{ color: 'var(--text-secondary)' }}>{t('opt_min')}:</span>
                                             <span style={{ color: '#0ea5e9', fontWeight: '600' }}>{min.toFixed(3)}</span>
                                         </div>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span style={{ color: 'var(--text-secondary)' }}>Mean:</span>
+                                            <span style={{ color: 'var(--text-secondary)' }}>{t('opt_mean_label')}:</span>
                                             <span style={{ color: '#10b981', fontWeight: '600' }}>{mean.toFixed(3)}</span>
                                         </div>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span style={{ color: 'var(--text-secondary)' }}>Max:</span>
+                                            <span style={{ color: 'var(--text-secondary)' }}>{t('opt_max')}:</span>
                                             <span style={{ color: '#f59e0b', fontWeight: '600' }}>{max.toFixed(3)}</span>
                                         </div>
                                     </div>
