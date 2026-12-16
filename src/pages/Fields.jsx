@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getFields, deleteField, updateField, getUserAreaSummary } from '../utils/api';
 import { formatDateDMY } from '../utils/dateUtils';
+import { t, setLanguage } from '../utils/translations';
 import toast, { Toaster } from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import './Fields.css';
@@ -10,6 +11,18 @@ import './Fields.css';
 function Fields() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const [lang, setLangState] = useState(() => {
+        const saved = localStorage.getItem('krishizest_lang');
+        const initial = saved === 'hi' ? 'hi' : 'en';
+        setLanguage(initial);
+        return initial;
+    });
+    const switchLanguage = (next) => {
+        const normalized = next === 'hi' ? 'hi' : 'en';
+        setLanguage(normalized);
+        localStorage.setItem('krishizest_lang', normalized);
+        setLangState(normalized);
+    };
     const [fields, setFields] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isDarkMode, setIsDarkMode] = useState(false);
@@ -603,12 +616,58 @@ function Fields() {
                         <img src="/static/Logo.jpg" alt="KrishiZest" style={{ height: 48 }} />
                     </Link>
                     <nav className="nav-links">
-                        <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                        <Link to="/fields" className="nav-link active">Fields</Link>
-                        <Link to="/expenditures" className="nav-link">Expenditures</Link>
+                        <Link to="/dashboard" className="nav-link">{t('nav_dashboard')}</Link>
+                        <Link to="/fields" className="nav-link active">{t('nav_fields')}</Link>
+                        <Link to="/expenditures" className="nav-link">{t('nav_expenditures')}</Link>
                     </nav>
                 </div>
                 <div className="nav-right">
+                    <div
+                        role="tablist"
+                        aria-label="Language switch"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            background: isDarkMode ? '#2c2f32' : '#f1f5f9',
+                            borderRadius: '999px',
+                            padding: '3px',
+                            gap: '2px',
+                            border: '1px solid var(--border-color)'
+                        }}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => switchLanguage('hi')}
+                            style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '5px 12px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                background: lang === 'hi' ? 'var(--primary-green, #2f7a2f)' : 'transparent',
+                                color: lang === 'hi' ? '#fff' : 'var(--text-secondary)'
+                            }}
+                        >
+                            हिंदी
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => switchLanguage('en')}
+                            style={{
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '5px 10px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                background: lang === 'en' ? 'var(--primary-green, #2f7a2f)' : 'transparent',
+                                color: lang === 'en' ? '#fff' : 'var(--text-secondary)'
+                            }}
+                        >
+                            English
+                        </button>
+                    </div>
                     <button className="theme-toggle" onClick={toggleDarkMode}>
                         <i className={`fas ${isDarkMode ? 'fa-sun' : 'fa-moon'}`}></i>
                     </button>
@@ -628,7 +687,7 @@ function Fields() {
                                 <div className="user-email">{user?.email}</div>
                             </div>
                             <button className="dropdown-item" onClick={handleLogout}>
-                                <i className="fas fa-sign-out-alt"></i> Logout
+                                <i className="fas fa-sign-out-alt"></i> {lang === 'hi' ? 'बाहर निकलें' : 'Logout'}
                             </button>
                         </div>
                     </div>
@@ -639,15 +698,15 @@ function Fields() {
             <div className="fields-container">
                 <div className="page-header">
                     <div>
-                        <h1 className="page-title">My Fields</h1>
+                        <h1 className="page-title">{t('nav_fields')}</h1>
                         <p className="page-subtitle">
-                            {(dbAreaSummary ? dbAreaSummary.fieldCount : fields.length)} fields
+                            {(dbAreaSummary ? dbAreaSummary.fieldCount : fields.length)} {t('db_fields_lbl')}
                             &nbsp;&bull;&nbsp;
-                            Total area:&nbsp;
+                            {t('fields_total_area')}&nbsp;
                             <strong>
                                 {dbAreaSummary
-                                    ? `${dbAreaSummary.totalAcres.toFixed(2)} acres (${dbAreaSummary.totalHectares.toFixed(2)} ha)`
-                                    : `${totalArea.toFixed(2)} acres`
+                                    ? `${dbAreaSummary.totalAcres.toFixed(2)} ${t('db_acres')} (${dbAreaSummary.totalHectares.toFixed(2)} ha)`
+                                    : `${totalArea.toFixed(2)} ${t('db_acres')}`
                                 }
                             </strong>
                             {dbAreaSummary && (
@@ -670,7 +729,7 @@ function Fields() {
                         </p>
                     </div>
                     <Link to="/create-field" className="btn btn-primary">
-                        <i className="fas fa-plus"></i> New Field
+                        <i className="fas fa-plus"></i> {t('fields_new_btn')}
                     </Link>
                 </div>
 
@@ -682,7 +741,7 @@ function Fields() {
                                 <i className="fas fa-search search-icon"></i>
                                 <input
                                     type="text"
-                                    placeholder="Search by name, village, or district..."
+                                    placeholder={t('fields_search_ph')}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="search-input"
@@ -702,7 +761,7 @@ function Fields() {
                                     }}
                                     className="filter-select"
                                 >
-                                    <option value="All">All Districts</option>
+                                    <option value="All">{t('fields_all_districts')}</option>
                                     {uniqueDistricts.filter(d => d !== 'All').map(d => (
                                         <option key={d} value={d}>{d}</option>
                                     ))}
@@ -712,7 +771,7 @@ function Fields() {
                                     onChange={(e) => setSelectedVillage(e.target.value)}
                                     className="filter-select"
                                 >
-                                    <option value="All">All Villages</option>
+                                    <option value="All">{t('fields_all_villages')}</option>
                                     {uniqueVillages.filter(v => v !== 'All').map(v => (
                                         <option key={v} value={v}>{v}</option>
                                     ))}
@@ -722,11 +781,11 @@ function Fields() {
                                     onChange={(e) => setSortBy(e.target.value)}
                                     className="filter-select sort-select"
                                 >
-                                    <option value="newest">Newest First</option>
-                                    <option value="oldest">Oldest First</option>
-                                    <option value="area-desc">Largest Area</option>
-                                    <option value="area-asc">Smallest Area</option>
-                                    <option value="name-asc">Alphabetical (A-Z)</option>
+                                    <option value="newest">{t('fields_sort_newest')}</option>
+                                    <option value="oldest">{t('fields_sort_oldest')}</option>
+                                    <option value="area-desc">{t('fields_sort_area_desc')}</option>
+                                    <option value="area-asc">{t('fields_sort_area_asc')}</option>
+                                    <option value="name-asc">{t('fields_sort_name_asc')}</option>
                                 </select>
                             </div>
                         </div>
@@ -751,7 +810,7 @@ function Fields() {
                                     }}
                                 >
                                     <i className={allVisibleSelected ? "fas fa-check-square" : "far fa-square"} style={{ color: allVisibleSelected ? 'var(--krishi-green)' : 'inherit' }}></i>
-                                    <span>{allVisibleSelected ? "Deselect All" : "Select All"}</span>
+                                    <span>{allVisibleSelected ? t('fields_deselect_all') : t('fields_select_all')}</span>
                                 </button>
                             )}
                             <div className="view-toggle">
@@ -802,7 +861,7 @@ function Fields() {
                             setSelectedDistrict('All');
                             setSelectedVillage('All');
                         }}>
-                            Clear Filters
+                            {t('fields_clear_filters')}
                         </button>
                     </div>
                 ) : viewMode === 'grid' ? (
@@ -826,7 +885,7 @@ function Fields() {
                                                 <span className="checkmark"></span>
                                             </label>
                                         </div>
-                                        <span className="field-badge">Field {originalIndex !== -1 ? originalIndex + 1 : index + 1}</span>
+                                        <span className="field-badge">{t('fields_badge')} {originalIndex !== -1 ? originalIndex + 1 : index + 1}</span>
                                         <div className="field-actions">
                                             <button
                                                 className="field-edit-btn"
@@ -865,23 +924,23 @@ function Fields() {
                                         {field.sowingDate && (
                                             <div className="field-sowing-info" style={{ fontSize: '0.8rem', color: '#666', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                 <i className="far fa-calendar-alt" style={{ color: 'var(--primary-green)' }}></i>
-                                                <span>Sowed: {formatDateDMY(field.sowingDate)} {field.harvestingDate ? `| Harvest: ${formatDateDMY(field.harvestingDate)}` : ''}</span>
+                                                <span>{t('fields_sowed')} {formatDateDMY(field.sowingDate)} {field.harvestingDate ? `| ${t('fields_harvest')} ${formatDateDMY(field.harvestingDate)}` : ''}</span>
                                             </div>
                                         )}
                                         <div className="field-stats">
                                             <div className="field-stat">
                                                 <span className="stat-value">{field.areaHectares}</span>
-                                                <span className="stat-label">Hectares</span>
+                                                <span className="stat-label">{t('db_hectares')}</span>
                                             </div>
                                             <div className="field-divider"></div>
                                             <div className="field-stat">
                                                 <span className="stat-value">{field.areaAcres}</span>
-                                                <span className="stat-label">Acres</span>
+                                                <span className="stat-label">{t('db_acres')}</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div className="field-card-footer">
-                                        <span className="field-footer-text">View Analysis</span>
+                                        <span className="field-footer-text">{t('fields_view_analysis')}</span>
                                         <i className="fas fa-arrow-right"></i>
                                     </div>
                                 </div>
@@ -904,13 +963,13 @@ function Fields() {
                                         </label>
                                     </th>
                                     <th>#</th>
-                                    <th>Field Name</th>
-                                    <th>Location (Village, District)</th>
-                                    <th>Crop</th>
-                                    <th>Dates (Sowing / Harvesting)</th>
-                                    <th>Area (Hectares)</th>
-                                    <th>Area (Acres)</th>
-                                    <th className="actions-header">Actions</th>
+                                    <th>{t('fields_col_name')}</th>
+                                    <th>{t('fields_col_loc')}</th>
+                                    <th>{t('fields_col_crop')}</th>
+                                    <th>{t('fields_col_dates')}</th>
+                                    <th>{t('fields_col_ha')}</th>
+                                    <th>{t('fields_col_ac')}</th>
+                                    <th className="actions-header">{t('fields_col_actions')}</th>
                                 </tr>
                             </thead>
                             <tbody>

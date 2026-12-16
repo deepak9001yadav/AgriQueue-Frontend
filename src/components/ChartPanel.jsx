@@ -134,21 +134,31 @@ function ChartPanel({ mode = 'overlay' }) {
             // Convert LST from Kelvin to Celsius
             dataValues = chartData.map(d => {
                 const kelvin = d.lst;
-                return kelvin !== null && kelvin !== undefined ? kelvin - 273.15 : null;
+                if (kelvin === null || kelvin === undefined) return null;
+                const num = Number(kelvin);
+                return Number.isFinite(num) ? num - 273.15 : null;
             });
         } else if (activeChartParam === 'soilmoisture_mm') {
-            dataValues = chartData.map(d => d.soilmoisture_mm || d.soilmoisture || null);
+            dataValues = chartData.map(d => {
+                const raw = d.soilmoisture_mm ?? d.soilmoisture ?? null;
+                if (raw === null || raw === undefined) return null;
+                const num = Number(raw);
+                return Number.isFinite(num) ? num : null;
+            });
         } else {
-            dataValues = chartData.map(d => d[activeChartParam] || null);
+            dataValues = chartData.map(d => {
+                const raw = d[activeChartParam];
+                if (raw === null || raw === undefined) return null;
+                const num = Number(raw);
+                return Number.isFinite(num) ? num : null;
+            });
         }
 
         // Calculate min, max, and mean for each date point
-        // For now, we'll use the single value as mean and calculate a range
-        // In a real scenario, you might have multiple readings per day
-        const validValues = dataValues.filter(v => v !== null && v !== undefined);
-        const globalMin = Math.min(...validValues);
-        const globalMax = Math.max(...validValues);
-        const range = globalMax - globalMin;
+        const validValues = dataValues.filter(v => v !== null && v !== undefined && Number.isFinite(v));
+        if (validValues.length === 0) {
+            return null;
+        }
 
         // Create datasets with min/max bands (20% above/below for better visibility)
         const meanValues = dataValues;
@@ -187,7 +197,7 @@ function ChartPanel({ mode = 'overlay' }) {
             datasets: [
                 // Max Range (top of shaded area)
                 {
-                    label: 'Max Range',
+                    label: t('opt_max'),
                     data: maxValues,
                     borderColor: 'transparent', // Invisible line
                     backgroundColor: lightColor, // Fill color to the next dataset (Mean)
@@ -217,7 +227,7 @@ function ChartPanel({ mode = 'overlay' }) {
                 },
                 // Min Range (bottom of shaded area)
                 {
-                    label: 'Min Range',
+                    label: t('opt_min'),
                     data: minValues,
                     borderColor: 'transparent', // Invisible line
                     backgroundColor: lightColor,
@@ -238,42 +248,7 @@ function ChartPanel({ mode = 'overlay' }) {
         responsive: true,
         maintainAspectRatio: false,
         animation: {
-            x: {
-                type: 'number',
-                easing: 'linear',
-                duration: 300, // Duration of the transition for each point (smoother overlap)
-                from: NaN, // Start handling from "no value"
-                delay: (ctx) => {
-                    if (ctx.type !== 'data' || ctx.xStarted) {
-                        return 0;
-                    }
-                    ctx.xStarted = true;
-                    const totalPoints = ctx.chart.data.datasets[0].data.length;
-                    // Adjust total time based on number of points to keep it snappy but readable
-                    // If many points, faster total time. If few points, slower.
-                    const totalDuration = totalPoints > 50 ? 1000 : 1500;
-                    const delayPerPoint = totalDuration / totalPoints;
-                    return ctx.index * delayPerPoint;
-                }
-            },
-            y: {
-                type: 'number',
-                easing: 'easeOutQuart', // Smooth easing for value growth
-                duration: 500, // Longer duration for the rise effect
-                from: (ctx) => {
-                    return ctx.chart.scales.y.getPixelForValue(ctx.chart.scales.y.min);
-                },
-                delay: (ctx) => {
-                    if (ctx.type !== 'data' || ctx.yStarted) {
-                        return 0;
-                    }
-                    ctx.yStarted = true;
-                    const totalPoints = ctx.chart.data.datasets[0].data.length;
-                    const totalDuration = totalPoints > 50 ? 1000 : 1500;
-                    const delayPerPoint = totalDuration / totalPoints;
-                    return ctx.index * delayPerPoint;
-                }
-            },
+            duration: 350,
         },
         interaction: {
             intersect: false,
@@ -437,17 +412,22 @@ function ChartPanel({ mode = 'overlay' }) {
                     ) : (
                         <>
                             <div style={{ width: '100%', height: 'calc(100% - 60px)' }}>
-                                {chartConfig && (
+                                {chartConfig ? (
                                     <Line
+                                        key={`${activeChartParam}-${selectedWeatherParam}`}
                                         ref={chartRef}
                                         data={chartConfig}
                                         options={options}
                                     />
+                                ) : (
+                                    <div className="chart-placeholder">
+                                        <p>{t('opt_Draw')}</p>
+                                    </div>
                                 )}
                             </div>
                             {/* Statistics Display - Hidden for weather tab */}
                             {chartConfig && activeChartParam !== 'weather' && (() => {
-                                const meanDataset = chartConfig.datasets.find(d => d.label.includes('Mean') || (d.label && !d.label.includes('Range')));
+                                const meanDataset = chartConfig.datasets[1];
                                 if (!meanDataset) return null;
 
                                 const validValues = meanDataset.data.filter(v => v !== null && v !== undefined);
