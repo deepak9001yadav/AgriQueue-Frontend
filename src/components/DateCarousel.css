@@ -40,15 +40,32 @@
 .date-carousel {
     display: flex;
     gap: 12px;
-    overflow-x: auto;
-    padding: 4px;
+    overflow-x: scroll;
+    padding: 4px 4px 10px 4px;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
 }
 
 .date-carousel::-webkit-scrollbar {
-    display: none;
+    height: 8px;
+    display: block;
+}
+
+.date-carousel::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 999px;
+}
+
+.date-carousel::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+    border: 1px solid #f1f5f9;
+}
+
+.date-carousel::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
 
 .date-card {

@@ -758,7 +758,7 @@ function AppContent() {
       } else {
         tileData = dateToUse
           ? await fetchGeeTile(drawnAOI, layer, null, null, dateToUse, signal)
-          : await fetchGeeTile(drawnAOI, layer, startDate, endDate, signal);
+          : await fetchGeeTile(drawnAOI, layer, startDate, endDate, null, signal);
       }
 
       if (layerRequestRef.current !== currentRequestId) {
